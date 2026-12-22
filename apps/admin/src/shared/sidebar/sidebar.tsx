@@ -9,7 +9,6 @@ import {
   SidebarNav,
   SidebarNavItem,
   SidebarNavList,
-  SidebarSeparator,
 } from "@repo/design-system/admin";
 
 import { NAVIGATION_ITEMS, type NavigationItem } from "@/constants";
@@ -53,16 +52,12 @@ export default function Sidebar({ user, navigationItems = NAVIGATION_ITEMS }: Si
       </SidebarContent>
 
       {user ? (
-        <>
-          <SidebarSeparator />
-
-          <SidebarFooter>
-            <div className="min-w-0 px-1">
-              <p className="truncate text-sm font-medium">{displayName}</p>
-              <p className="text-muted-foreground mt-1 truncate text-xs">{user.email}</p>
-            </div>
-          </SidebarFooter>
-        </>
+        <SidebarFooter>
+          <div className="min-w-0 px-1">
+            <p className="truncate text-sm font-medium">{displayName}</p>
+            <p className="text-muted-foreground mt-1 truncate text-xs">{user.email}</p>
+          </div>
+        </SidebarFooter>
       ) : null}
     </SidebarRoot>
   );

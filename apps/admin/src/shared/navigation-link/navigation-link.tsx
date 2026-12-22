@@ -41,12 +41,11 @@ export default function NavigationLink({ item, compact = false }: NavigationLink
       href={item.href}
       active={active}
       aria-current={active ? "page" : undefined}
+      className="aria-[current=page]:bg-accent aria-[current=page]:text-primary min-h-11"
       aria-label={item.label}
     >
       <span className="block truncate">{item.label}</span>
-      <span className="text-muted-foreground mt-0.5 block truncate text-xs">
-        {item.description}
-      </span>
+      <span className="sr-only">{item.description}</span>
     </SidebarNavLink>
   );
 }

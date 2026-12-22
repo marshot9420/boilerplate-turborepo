@@ -1,5 +1,13 @@
-import { Alert, AlertDescription, AlertTitle, Card, Separator } from "@repo/design-system/web";
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Card,
+  LinkButton,
+  Separator,
+} from "@repo/design-system/web";
 
+import { URLS } from "@/constants";
 import { SocialLoginButtons, type SocialLoginProviderId } from "@/features/auth";
 
 const LOGIN_ERROR_MESSAGES: Record<string, string> = {
@@ -28,7 +36,7 @@ export default function LoginView({ error, providers }: LoginViewProps) {
   const errorMessage = getLoginErrorMessage(error);
 
   return (
-    <main className="flex min-h-[calc(100dvh-4rem)] items-center justify-center px-4 py-12">
+    <section className="flex min-h-[calc(100dvh-17rem)] items-center justify-center py-8">
       <Card className="w-full max-w-md p-6 sm:p-8">
         <div className="space-y-2 text-center">
           <h1 className="text-2xl font-semibold tracking-tight">로그인</h1>
@@ -46,7 +54,11 @@ export default function LoginView({ error, providers }: LoginViewProps) {
           </Alert>
         ) : null}
 
-        {providers?.length !== 0 && (
+        {providers?.length === 0 ? (
+          <LinkButton href={URLS.CLIENT.CONTENTS} variant="outline" className="mt-6 w-full">
+            공개 글 둘러보기
+          </LinkButton>
+        ) : (
           <>
             <Separator spacing="lg" />
             <SocialLoginButtons providers={providers} />
@@ -56,6 +68,6 @@ export default function LoginView({ error, providers }: LoginViewProps) {
           </>
         )}
       </Card>
-    </main>
+    </section>
   );
 }

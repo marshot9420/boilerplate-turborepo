@@ -22,3 +22,41 @@
     cursor: not-allowed;
   }
 }
+
+/* 좁은 화면에서도 행 하나의 상태와 동작을 가로 스크롤 없이 확인한다. */
+@media (width < 80rem) {
+  .record-table {
+    &,
+    & tbody,
+    & tr {
+      display: block;
+    }
+
+    & thead {
+      @apply sr-only;
+    }
+
+    & tr {
+      padding-block: 0.5rem;
+    }
+
+    & td {
+      display: block;
+      height: auto;
+      overflow-wrap: anywhere;
+    }
+
+    & td[data-label] {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      justify-items: start;
+      align-items: center;
+    }
+
+    & td[data-label]::before {
+      content: attr(data-label);
+      font-size: 0.75rem;
+      color: var(--color-muted-foreground);
+    }
+  }
+}

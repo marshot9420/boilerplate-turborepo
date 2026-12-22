@@ -15,17 +15,17 @@ export interface MyProfileViewProps {
 export default function MyProfileView({ result }: MyProfileViewProps) {
   if (!result.ok) {
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <Alert tone="danger">
           <AlertTitle>내 정보를 불러올 수 없습니다.</AlertTitle>
           <AlertDescription>{result.error.message}</AlertDescription>
         </Alert>
-      </main>
+      </section>
     );
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header className="space-y-2">
         <p className="text-muted-foreground text-sm font-medium">마이페이지</p>
 
@@ -46,6 +46,6 @@ export default function MyProfileView({ result }: MyProfileViewProps) {
       />
 
       <DeleteMyAccountForm action={deleteMyAccountAction} />
-    </main>
+    </section>
   );
 }

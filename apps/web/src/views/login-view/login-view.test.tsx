@@ -15,7 +15,11 @@ describe("LoginView", () => {
     expect(screen.getAllByRole("link")).toHaveLength(1);
 
     rerender(<LoginView providers={[]} />);
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Google|Naver|Kakao/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "공개 글 둘러보기" })).toHaveAttribute(
+      "href",
+      URLS.CLIENT.CONTENTS,
+    );
     expect(screen.getByText("사용할 수 있는 로그인 방법이 없습니다.")).toBeInTheDocument();
   });
 

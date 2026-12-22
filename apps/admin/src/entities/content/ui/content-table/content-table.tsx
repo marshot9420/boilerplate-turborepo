@@ -20,7 +20,7 @@ export interface ContentTableProps {
 
 export default function ContentTable({ contents }: ContentTableProps) {
   return (
-    <Table>
+    <Table className="record-table xl:table-fixed">
       <TableHeader>
         <TableRow>
           <TableHead className="w-[38%]">제목</TableHead>
@@ -37,26 +37,26 @@ export default function ContentTable({ contents }: ContentTableProps) {
           <TableRow key={content.id}>
             <TableCell>
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="text-foreground truncate font-medium">{content.title}</span>
-                <span className="text-muted-foreground truncate text-xs">{content.id}</span>
+                <span className="text-foreground font-medium wrap-anywhere">{content.title}</span>
+                <span className="text-muted-foreground text-xs wrap-anywhere">{content.id}</span>
               </div>
             </TableCell>
 
-            <TableCell>
+            <TableCell data-label="상태">
               <ContentStatusBadge status={content.status} />
             </TableCell>
 
-            <TableCell>
+            <TableCell data-label="작성자" className="wrap-anywhere">
               <span className="text-muted-foreground text-sm">{content.authorId}</span>
             </TableCell>
 
-            <TableCell>
+            <TableCell data-label="생성일">
               <span className="text-muted-foreground text-sm">
                 {formatContentDate(content.createdAt)}
               </span>
             </TableCell>
 
-            <TableCell>
+            <TableCell data-label="수정일">
               <span className="text-muted-foreground text-sm">
                 {formatContentDate(content.updatedAt)}
               </span>
