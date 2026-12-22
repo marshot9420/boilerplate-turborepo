@@ -1,6 +1,6 @@
 # @repo/domain
 
-[콘텐츠](src/content)와 [사용자](src/user)의 요청 형식, 응답 DTO, 권한과 서비스를 제공합니다.
+[콘텐츠](src/content), [사용자](src/user), [대시보드](src/dashboard), [문의](src/inquiry)의 입력·응답 형식과 권한, 서비스를 제공합니다.
 
 ```ts
 import { ContentListQuery } from "@repo/domain/content/client";
