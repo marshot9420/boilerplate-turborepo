@@ -1,5 +1,5 @@
-import nextJsConfig from "@repo/eslint-config/nextjs";
+import nodeConfig from "@repo/eslint-config/node";
 import testConfig from "@repo/eslint-config/test";
 
 /** @type {import("eslint").Linter.Config[]} */
-export default [...nextJsConfig, ...testConfig];
+export default [...nodeConfig, ...testConfig];
