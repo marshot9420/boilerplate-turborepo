@@ -3,6 +3,7 @@ import {
   normalizeScopeName,
   readCurrentScopeName,
   replaceProjectText,
+  replaceScopeReferences,
   toScope,
   validateScopeName,
 } from "./project-setup.ts";
@@ -152,10 +153,23 @@ function printResult(params: {
     return;
   }
 
-  console.info(["", "Next steps:", "  pnpm install", "  pnpm format", "  pnpm check"].join("\n"));
+  console.info(
+    [
+      "",
+      "Next steps:",
+      "  pnpm install --no-frozen-lockfile",
+      "  pnpm format",
+      "  pnpm check",
+    ].join("\n"),
+  );
 }
 
 async function main() {
+  if (process.argv[2] === "--help" || process.argv[2] === "-h") {
+    printHelp();
+    return;
+  }
+
   try {
     const parsedArgs = parseArgs(process.argv.slice(2));
 
@@ -175,7 +189,7 @@ async function main() {
       rootPath,
       dryRun: parsedArgs.dryRun,
       transform: (content) =>
-        content.replaceAll(toScope(fromScopeName), toScope(parsedArgs.toScopeName)),
+        replaceScopeReferences(content, fromScopeName, parsedArgs.toScopeName),
     });
 
     printResult({

@@ -8,7 +8,12 @@ export interface UserFilterFormProps {
 
 export default function UserFilterForm({ action, query }: UserFilterFormProps) {
   return (
-    <form action={action} method="get" className="border-border bg-surface rounded-lg border p-4">
+    <form
+      noValidate
+      action={action}
+      method="get"
+      className="border-border bg-surface rounded-lg border p-4"
+    >
       {query?.sortKey ? <input type="hidden" name="sortKey" value={query.sortKey} /> : null}
       {query?.sortDirection ? (
         <input type="hidden" name="sortDirection" value={query.sortDirection} />

@@ -26,5 +26,5 @@ export default async function ContentsPage({ searchParams }: ContentsPageProps) 
     return <ContentListView errorMessage={result.error.message} />;
   }
 
-  return <ContentListView data={result.data} />;
+  return <ContentListView data={result.data} query={parsed.data} />;
 }

@@ -34,8 +34,8 @@ describe("Sidebar", () => {
   it("브랜드와 내비게이션을 렌더링한다", () => {
     render(<Sidebar navigationItems={navigationItems} />);
 
-    expect(screen.getByText("Boilerplate")).toBeInTheDocument();
-    expect(screen.getByText("Management Console")).toBeInTheDocument();
+    expect(screen.getByText("작업 노트")).toBeInTheDocument();
+    expect(screen.getByText("관리자 메뉴")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "주요 메뉴" })).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: "대시보드" })).toHaveAttribute(

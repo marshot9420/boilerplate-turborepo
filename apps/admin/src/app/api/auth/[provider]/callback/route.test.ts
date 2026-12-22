@@ -10,6 +10,7 @@ const adminAppUrl = vi.hoisted(() => "https://admin.example.com");
 
 const handleOAuthCallbackMock = vi.hoisted(() => vi.fn());
 const parseOAuthProviderIdMock = vi.hoisted(() => vi.fn());
+const getConfiguredOAuthProviderIdsMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/config/server-env", () => ({
   serverEnv: {
@@ -18,6 +19,7 @@ vi.mock("@/config/server-env", () => ({
 }));
 
 vi.mock("@repo/auth/server", () => ({
+  getConfiguredOAuthProviderIds: getConfiguredOAuthProviderIdsMock,
   handleOAuthCallback: handleOAuthCallbackMock,
   parseOAuthProviderId: parseOAuthProviderIdMock,
 }));
@@ -26,6 +28,23 @@ describe("Admin OAuth Callback Route", () => {
   beforeEach(() => {
     handleOAuthCallbackMock.mockReset();
     parseOAuthProviderIdMock.mockReset();
+    getConfiguredOAuthProviderIdsMock.mockReturnValue(["google", "naver", "kakao"]);
+  });
+
+  it("제공자 설정이 비활성화되면 콜백을 처리하지 않는다", async () => {
+    parseOAuthProviderIdMock.mockReturnValue("google");
+    getConfiguredOAuthProviderIdsMock.mockReturnValue(["naver"]);
+
+    const response = await GET(
+      new NextRequest(`${adminAppUrl}/api/auth/google/callback?code=code&state=state`),
+      { params: Promise.resolve({ provider: "google" }) },
+    );
+
+    expect(handleOAuthCallbackMock).not.toHaveBeenCalled();
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(
+      `${adminAppUrl}${URLS.CLIENT.LOGIN}?error=invalid_oauth_provider`,
+    );
   });
 
   it("유효하지 않은 provider면 로그인 페이지로 redirect한다", async () => {

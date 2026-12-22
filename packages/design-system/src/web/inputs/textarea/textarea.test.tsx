@@ -26,6 +26,15 @@ describe("Web Textarea", () => {
     expect(textarea).toHaveClass("resize-y");
   });
 
+  it("resize가 none이면 기본 세로 크기 조절을 해제한다", () => {
+    render(<Textarea aria-label="소개" resize="none" />);
+
+    const textarea = screen.getByRole("textbox", { name: "소개" });
+
+    expect(textarea).toHaveClass("resize-none");
+    expect(textarea).not.toHaveClass("resize-y");
+  });
+
   it("size를 지정할 수 있다", () => {
     render(<Textarea aria-label="소개" size="sm" />);
 

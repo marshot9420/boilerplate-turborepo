@@ -22,4 +22,5 @@ export const NAVIGATION_ITEMS = [
     label: "사용자",
     description: "사용자 관리",
   },
+  { href: URLS.CLIENT.INQUIRIES, label: "1:1 문의", description: "문의 관리" },
 ] as const satisfies readonly NavigationItem[];

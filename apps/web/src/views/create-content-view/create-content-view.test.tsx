@@ -51,7 +51,7 @@ describe("CreateContentView", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText("제목과 본문을 입력해 새로운 콘텐츠를 생성합니다."),
+      screen.getByText("오늘 만든 것과 그 과정에서 배운 점을 남겨 보세요."),
     ).toBeInTheDocument();
 
     expect(

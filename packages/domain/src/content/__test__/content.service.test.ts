@@ -290,11 +290,15 @@ describe("content.service", () => {
         limit: 2,
         status: "PUBLISHED",
         authorId: "user-id",
+        sort: "TITLE",
+        order: "asc",
       });
 
       expect(repositoryMock.findContentsRepository).toHaveBeenCalledWith({
         status: "PUBLISHED",
         authorId: "user-id",
+        sort: "TITLE",
+        order: "asc",
         skip: 2,
         take: 2,
       });

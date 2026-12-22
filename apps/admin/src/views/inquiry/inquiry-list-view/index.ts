@@ -1,0 +1,1 @@
+export { InquiryListView } from "./ui";

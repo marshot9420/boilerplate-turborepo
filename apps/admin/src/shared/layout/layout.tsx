@@ -16,6 +16,12 @@ export interface LayoutProps {
 export default function Layout({ children, user, headerActions }: LayoutProps) {
   return (
     <SidebarLayout className="min-h-screen">
+      <a
+        href="#main"
+        className="bg-surface text-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:p-3"
+      >
+        본문으로 건너뛰기
+      </a>
       <Sidebar user={user} />
 
       <div className="bg-background flex min-h-screen min-w-0 flex-1 flex-col">

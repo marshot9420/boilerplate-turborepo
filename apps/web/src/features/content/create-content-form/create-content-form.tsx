@@ -81,9 +81,9 @@ export default function CreateContentForm({
   createdContentHrefPrefix,
 }: CreateContentFormProps) {
   const router = useRouter();
-  const [state, formAction] = useActionState(action, initialState);
 
   const formRef = useRef<HTMLFormElement>(null);
+  const submitting = useRef(false);
 
   const titleId = useId();
   const titleCounterId = useId();
@@ -95,8 +95,19 @@ export default function CreateContentForm({
   const contentDescriptionId = useId();
   const contentErrorId = useId();
 
-  const [titleLength, setTitleLength] = useState(0);
-  const [contentLength, setContentLength] = useState(0);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [state, formAction, pending] = useActionState(
+    async (previous: CreateContentFormState, data: FormData) => {
+      const result = await action(previous, data);
+      if (result.ok) {
+        setTitle("");
+        setBody("");
+      }
+      return result;
+    },
+    initialState,
+  );
 
   const titleError = getFieldError(state, "title");
   const contentError = getFieldError(state, "content");
@@ -107,13 +118,13 @@ export default function CreateContentForm({
       return;
     }
 
+    submitting.current = false;
     toastActionResult(state);
-
     if (!state.ok) {
+      const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      (invalid ?? formRef.current?.querySelector<HTMLElement>('[role="alert"]'))?.focus();
       return;
     }
-
-    formRef.current?.reset();
 
     const resolvedSuccessHref = resolveSuccessHref({
       successHref,
@@ -128,16 +139,23 @@ export default function CreateContentForm({
 
   return (
     <form
+      noValidate
+      aria-busy={pending}
       ref={formRef}
       action={formAction}
+      onSubmit={() => {
+        submitting.current = true;
+      }}
       onReset={() => {
-        setTitleLength(0);
-        setContentLength(0);
+        // React는 실패 결과를 반환한 폼도 초기화한다. 수동 reset만 처리한다.
+        if (submitting.current) return;
+        setTitle("");
+        setBody("");
       }}
       className="space-y-6"
     >
       {formError ? (
-        <Alert tone="danger" role="alert">
+        <Alert tone="danger" role="alert" tabIndex={-1}>
           <AlertDescription>{formError}</AlertDescription>
         </Alert>
       ) : null}
@@ -147,13 +165,15 @@ export default function CreateContentForm({
           <FieldLabel htmlFor={titleId}>제목</FieldLabel>
 
           <FieldDescription id={titleCounterId} size="sm" className="shrink-0 tabular-nums">
-            {titleLength}/{CONTENT.TITLE.MAX_LENGTH}
+            {title.length}/{CONTENT.TITLE.MAX_LENGTH}
           </FieldDescription>
         </div>
 
         <Input
           id={titleId}
           name="title"
+          value={title}
+          readOnly={pending}
           type="text"
           required
           maxLength={CONTENT.TITLE.MAX_LENGTH}
@@ -166,7 +186,7 @@ export default function CreateContentForm({
           )}
           data-invalid={titleError ? "true" : undefined}
           onChange={(event) => {
-            setTitleLength(event.currentTarget.value.length);
+            setTitle(event.currentTarget.value);
           }}
         />
 
@@ -182,16 +202,19 @@ export default function CreateContentForm({
           <FieldLabel htmlFor={contentId}>본문</FieldLabel>
 
           <FieldDescription id={contentCounterId} size="sm" className="shrink-0 tabular-nums">
-            {contentLength}자
+            {body.length}자
           </FieldDescription>
         </div>
 
         <Textarea
           id={contentId}
           name="content"
+          value={body}
+          readOnly={pending}
           required
           placeholder="콘텐츠 본문을 입력해 주세요."
-          className="min-h-60 resize-y"
+          resize="none"
+          className="min-h-60 resize-none"
           aria-invalid={contentError ? true : undefined}
           aria-describedby={createDescribedBy(
             contentCounterId,
@@ -200,12 +223,12 @@ export default function CreateContentForm({
           )}
           data-invalid={contentError ? "true" : undefined}
           onChange={(event) => {
-            setContentLength(event.currentTarget.value.length);
+            setBody(event.currentTarget.value);
           }}
         />
 
         <FieldDescription id={contentDescriptionId}>
-          공개 전에도 작성한 콘텐츠는 마이페이지에서 다시 확인할 수 있습니다.
+          등록하면 누구나 읽을 수 있습니다. 개인 정보는 빼고 작성해 주세요.
         </FieldDescription>
 
         {contentError ? <FieldError id={contentErrorId}>{contentError}</FieldError> : null}
@@ -214,7 +237,10 @@ export default function CreateContentForm({
       <Separator spacing="md" />
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <CreateContentSubmitButton className="w-full sm:w-auto" />
+        <CreateContentSubmitButton
+          disabled={pending || Boolean(state?.ok && (createdContentHrefPrefix || successHref))}
+          className="w-full sm:w-auto"
+        />
       </div>
     </form>
   );

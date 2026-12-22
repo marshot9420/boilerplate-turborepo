@@ -4,39 +4,39 @@
 [data-ds-theme="admin"] {
   color-scheme: light;
 
-  --ds-color-background: oklch(0.985 0 0);
-  --ds-color-foreground: oklch(0.145 0 0);
+  --ds-color-background: #f5f8fa;
+  --ds-color-foreground: #142c43;
 
-  --ds-color-surface: oklch(1 0 0);
-  --ds-color-surface-foreground: oklch(0.145 0 0);
+  --ds-color-surface: #ffffff;
+  --ds-color-surface-foreground: #142c43;
 
-  --ds-color-primary: oklch(0.35 0.12 260);
-  --ds-color-primary-foreground: oklch(0.985 0 0);
+  --ds-color-primary: #06685b;
+  --ds-color-primary-foreground: #ffffff;
 
-  --ds-color-secondary: oklch(0.94 0.01 260);
-  --ds-color-secondary-foreground: oklch(0.2 0.03 260);
+  --ds-color-secondary: #eaf1f3;
+  --ds-color-secondary-foreground: #142c43;
 
-  --ds-color-muted: oklch(0.94 0.01 260);
-  --ds-color-muted-foreground: oklch(0.45 0.02 260);
+  --ds-color-muted: #f1f5f6;
+  --ds-color-muted-foreground: #4b6472;
 
-  --ds-color-accent: oklch(0.94 0.01 260);
-  --ds-color-accent-foreground: oklch(0.2 0.03 260);
+  --ds-color-accent: #e3f4ed;
+  --ds-color-accent-foreground: #142c43;
 
-  --ds-color-destructive: oklch(0.577 0.245 27.325);
-  --ds-color-destructive-foreground: oklch(0.985 0 0);
+  --ds-color-destructive: #b32635;
+  --ds-color-destructive-foreground: #ffffff;
 
-  --ds-color-success: oklch(0.6 0.15 145);
-  --ds-color-success-foreground: oklch(0.985 0 0);
+  --ds-color-success: #14643b;
+  --ds-color-success-foreground: #ffffff;
 
   --ds-color-warning: oklch(0.74 0.17 75);
   --ds-color-warning-foreground: oklch(0.145 0 0);
 
-  --ds-color-info: oklch(0.58 0.13 250);
-  --ds-color-info-foreground: oklch(0.985 0 0);
+  --ds-color-info: #22589b;
+  --ds-color-info-foreground: #ffffff;
 
-  --ds-color-border: oklch(0.88 0.01 260);
-  --ds-color-input: oklch(0.88 0.01 260);
-  --ds-color-ring: oklch(0.35 0.12 260);
+  --ds-color-border: #d8e2e4;
+  --ds-color-input: #839699;
+  --ds-color-ring: #06685b;
   --ds-color-overlay: oklch(0 0 0);
 }
 

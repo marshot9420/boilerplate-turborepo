@@ -25,7 +25,7 @@ export default function ContentDetailView({
 }: ContentDetailViewProps) {
   if (!content) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-3xl">
         <Card className="border-border/80 bg-surface text-surface-foreground space-y-4 border p-6">
           <div className="space-y-2">
             <h1 className="text-foreground text-xl font-bold">콘텐츠를 불러오지 못했습니다.</h1>
@@ -39,7 +39,7 @@ export default function ContentDetailView({
             목록으로 돌아가기
           </LinkButton>
         </Card>
-      </main>
+      </section>
     );
   }
 

@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 
-import { requireAdmin } from "@repo/auth/server";
 import { ContentIdParam } from "@repo/domain/content/client";
 import { getContentByIdService } from "@repo/domain/content/server";
 
+import { requirePageAdmin } from "@/shared/auth";
 import { ContentDetailView } from "@/views";
 
 export const runtime = "nodejs";
@@ -16,7 +16,7 @@ interface ContentDetailPageProps {
 
 export default async function ContentDetailPage({ params }: ContentDetailPageProps) {
   const { id } = await params;
-  const session = await requireAdmin();
+  const session = await requirePageAdmin();
 
   const parsed = ContentIdParam.safeParse({ id });
 

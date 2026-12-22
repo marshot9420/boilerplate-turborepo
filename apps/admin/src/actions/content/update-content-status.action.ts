@@ -37,6 +37,7 @@ export async function updateContentStatusAction(
   });
 
   if (result.ok) {
+    revalidatePath(URLS.CLIENT.HOME);
     revalidatePath(URLS.CLIENT.CONTENTS);
   }
 

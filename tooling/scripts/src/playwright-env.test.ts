@@ -14,7 +14,7 @@ async function runLoader(
   t: TestContext,
   env: NodeJS.ProcessEnv,
   files: Record<string, string>,
-  options: { app?: "web" | "admin"; playwright?: boolean } = {},
+  options: { app?: "web" | "admin"; playwright?: boolean; demo?: boolean } = {},
 ) {
   const root = await mkdtemp(path.join(tmpdir(), "playwright-env-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -27,17 +27,18 @@ async function runLoader(
     await writeFile(path.join(root, name), contents);
   }
 
+  const loadEnv = options.demo ? "loadLocalDemoEnv" : "loadPlaywrightEnv";
   const nextConfigUrl = new URL(`apps/${app}/next.config.js`, workspaceUrl);
   const nextChild = `import { createRequire } from "node:module";
     const appRequire = createRequire(new URL(${JSON.stringify(nextConfigUrl.href)}));
     const nextRequire = createRequire(appRequire.resolve("next/package.json"));
     nextRequire("@next/env").loadEnvConfig(process.cwd(), process.env.NODE_ENV === "development");
     await import(${JSON.stringify(nextConfigUrl.href)});
-    console.log(JSON.stringify({ e2e: process.env.E2E, nodeEnv: process.env.NODE_ENV, vercelEnv: process.env.VERCEL_ENV, databaseUrl: process.env.DATABASE_URL, directUrl: process.env.DIRECT_URL, baseOnly: process.env.BASE_ONLY }));`;
+    console.log(JSON.stringify({ ${options.demo ? "web: process.env.WEB_APP_URL, admin: process.env.ADMIN_APP_URL, google: process.env.GOOGLE_CLIENT_ID, mail: process.env.MAIL_PROVIDER," : ""} e2e: process.env.E2E, nodeEnv: process.env.NODE_ENV, vercelEnv: process.env.VERCEL_ENV, databaseUrl: process.env.DATABASE_URL, directUrl: process.env.DIRECT_URL, baseOnly: process.env.BASE_ONLY }));`;
   const source = playwright
-    ? `import { loadPlaywrightEnv } from ${JSON.stringify(loaderUrl.href)};
+    ? `import { ${loadEnv} } from ${JSON.stringify(loaderUrl.href)};
        import { spawnSync } from "node:child_process";
-       loadPlaywrightEnv();
+       ${loadEnv}();
        const child = spawnSync(process.execPath, ["--input-type=module", "--eval", ${JSON.stringify(nextChild)}], { stdio: "inherit" });
        process.exitCode = child.status ?? 1;`
     : nextChild;
@@ -55,6 +56,73 @@ function readEnvironment(result: Awaited<ReturnType<typeof runLoader>>): unknown
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout.trim().split("\n").at(-1) ?? "");
 }
+
+test("데모는 임시 E2E 설정의 로컬 주소만 두 앱에 전달한다", async (t) => {
+  for (const app of ["web", "admin"] as const) {
+    const db = "postgresql://fixture@127.0.0.1:5432/file_e2e";
+    const result = await runLoader(
+      t,
+      { DATABASE_URL: injectedDb, DIRECT_URL: injectedDb },
+      {
+        ".env.local": "DATABASE_URL=postgresql://fixture@localhost/general\n",
+        ".env.e2e.local": `DATABASE_URL=${fileDb}?schema=public\nDIRECT_URL=${db}\nWEB_APP_URL=https://invalid.example\nGOOGLE_CLIENT_ID=fixture\nMAIL_PROVIDER=resend\n`,
+      },
+      { demo: true, app },
+    );
+    assert.deepEqual(readEnvironment(result), {
+      e2e: "false",
+      databaseUrl: db + "?schema=public",
+      directUrl: db,
+      web: "http://127.0.0.1:3100",
+      admin: "http://127.0.0.1:3101",
+      google: "",
+      mail: "console",
+    });
+  }
+});
+
+test("데모는 전용 설정 없이 다른 파일과 프로세스 DB를 사용하지 않는다", async (t) => {
+  const result = await runLoader(
+    t,
+    { DATABASE_URL: injectedDb, DIRECT_URL: injectedDb },
+    { ".env.local": `DATABASE_URL=${fileDb}\nDIRECT_URL=${fileDb}\n` },
+    { demo: true },
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /setup:env/);
+});
+
+test("데모는 호스팅 환경, 외부 DB, 일반 DB와 연결 대상 변경을 거절한다", async (t) => {
+  const cases: [NodeJS.ProcessEnv, string, string][] = [
+    [{ VERCEL_ENV: "preview" }, fileDb, fileDb],
+    [{ VERCEL: "1" }, fileDb, fileDb],
+    [{ NODE_ENV: "production" }, fileDb, fileDb],
+    [{}, "not-a-connection-string", fileDb],
+    [{}, fileDb, "postgresql://fixture@remote.example/file_e2e"],
+    [{}, "postgresql://fixture@remote.example/file_e2e", fileDb],
+    [{}, "postgresql://fixture@localhost/ordinary", fileDb],
+    [{}, fileDb, fileDb + "?host=remote.example"],
+    [{}, fileDb + "?schema=public&port=9999", fileDb],
+    [{}, "postgresql://fixture@localhost:5433/file_e2e", fileDb],
+    [{}, injectedDb, fileDb],
+  ];
+  for (const [env, database, direct] of cases) {
+    const result = await runLoader(
+      t,
+      env,
+      {
+        ".env.e2e.local": `DATABASE_URL=${database}\nDIRECT_URL=${direct}\n`,
+      },
+      { demo: true },
+    );
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /데모/);
+    assert.doesNotMatch(
+      result.stdout + result.stderr,
+      /postgresql:|not-a-connection-string|remote\.example/,
+    );
+  }
+});
 
 test("Playwright children inherit E2E mode and the E2E file's database in production builds", async (t) => {
   const result = await runLoader(

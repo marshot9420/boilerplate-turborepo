@@ -8,6 +8,6 @@ describe("Footer", () => {
     render(<Footer />);
 
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
-    expect(screen.getByText("Boilerplate Turborepo")).toBeInTheDocument();
+    expect(screen.getByText("작업 노트 관리")).toBeInTheDocument();
   });
 });

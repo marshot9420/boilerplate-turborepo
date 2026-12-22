@@ -63,7 +63,7 @@ export default function ContentListView({
       </div>
 
       <Card className="p-4">
-        <ContentFilterForm defaultValues={searchParams} />
+        <ContentFilterForm defaultValues={{ ...searchParams, limit: String(meta.limit) }} />
       </Card>
 
       <Separator />

@@ -1,6 +1,7 @@
-import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { exposeComponent } from "../utils/barrel";
 import { logger } from "../utils/logger";
 import { toKebabCase, toPascalCase } from "../utils/string";
 import { findWorkspaceAppNames, findWorkspaceRoot } from "../utils/workspace";
@@ -44,6 +45,10 @@ function parseFlag(value: string, nextValue: string | undefined): ParsedFlag {
 
   if (!supportedFlags.has(key)) {
     throw new Error(`[feature] unsupported option: --${key}`);
+  }
+
+  if (key === "force" && inlineValue !== undefined) {
+    throw new Error("--force does not accept a value.");
   }
 
   if (inlineValue !== undefined) {
@@ -151,18 +156,6 @@ async function exists(filePath: string): Promise<boolean> {
   }
 }
 
-async function readTextFileOrEmpty(filePath: string): Promise<string> {
-  try {
-    return await readFile(filePath, "utf8");
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return "";
-    }
-
-    throw error;
-  }
-}
-
 async function validateApp(params: { workspaceRoot: string; app: string }): Promise<void> {
   const { workspaceRoot, app } = params;
 
@@ -261,165 +254,6 @@ function createComponentIndexTemplate(params: { componentName: string; uiName: s
 `;
 }
 
-function extractRuntimeExportNames(content: string): string[] {
-  const exportNames = new Set<string>();
-
-  const pattern = /export\s*\{([\s\S]*?)\}\s*from\s*["'][^"']+["'];?/g;
-
-  for (const match of content.matchAll(pattern)) {
-    const rawSpecifiers = match[1];
-
-    if (!rawSpecifiers) {
-      continue;
-    }
-
-    for (const rawSpecifier of rawSpecifiers.split(",")) {
-      const specifier = rawSpecifier.trim();
-
-      if (!specifier || specifier.startsWith("type ")) {
-        continue;
-      }
-
-      const aliasParts = specifier.split(/\s+as\s+/);
-      const exportName = aliasParts.at(-1)?.trim();
-
-      if (exportName) {
-        exportNames.add(exportName);
-      }
-    }
-  }
-
-  return [...exportNames].sort((a, b) => a.localeCompare(b));
-}
-
-function createNamedExportStatement(exportNames: string[], modulePath: string): string {
-  return `export { ${exportNames.join(", ")} } from "${modulePath}";`;
-}
-
-async function syncFeatureUiIndex(uiDirectory: string): Promise<void> {
-  const entries = await readdir(uiDirectory, {
-    withFileTypes: true,
-  });
-
-  const componentDirectories = entries
-    .filter((entry) => entry.isDirectory())
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const lines: string[] = [];
-
-  for (const componentDirectory of componentDirectories) {
-    const componentIndexPath = path.join(uiDirectory, componentDirectory.name, "index.ts");
-
-    if (!(await exists(componentIndexPath))) {
-      continue;
-    }
-
-    const content = await readFile(componentIndexPath, "utf8");
-
-    const exportNames = extractRuntimeExportNames(content);
-
-    if (exportNames.length === 0) {
-      continue;
-    }
-
-    lines.push(createNamedExportStatement(exportNames, `./${componentDirectory.name}`));
-  }
-
-  const uiIndexPath = path.join(uiDirectory, "index.ts");
-
-  await writeFile(uiIndexPath, `${lines.join("\n")}\n`);
-
-  logger.info("feature.ui_export.updated", {
-    path: uiIndexPath,
-  });
-}
-
-async function syncFeatureIndex(params: { featureDirectory: string }): Promise<void> {
-  const { featureDirectory } = params;
-
-  const uiIndexPath = path.join(featureDirectory, "ui", "index.ts");
-
-  const featureIndexPath = path.join(featureDirectory, "index.ts");
-
-  const uiIndexContent = await readFile(uiIndexPath, "utf8");
-
-  const exportNames = extractRuntimeExportNames(uiIndexContent);
-
-  if (exportNames.length === 0) {
-    return;
-  }
-
-  const uiExportStatement = createNamedExportStatement(exportNames, "./ui");
-
-  const currentContent = await readTextFileOrEmpty(featureIndexPath);
-
-  const uiExportPattern = /export\s+(?:\*\s+|\{[\s\S]*?\}\s+)from\s*["']\.\/ui["'];?/g;
-
-  let replaced = false;
-
-  const nextContent = currentContent.replace(uiExportPattern, () => {
-    if (replaced) {
-      return "";
-    }
-
-    replaced = true;
-
-    return uiExportStatement;
-  });
-
-  const normalizedContent = replaced
-    ? nextContent
-    : [currentContent.trimEnd(), uiExportStatement].filter(Boolean).join("\n\n");
-
-  const finalContent = normalizedContent.replace(/\n{3,}/g, "\n\n").trim();
-
-  await writeFile(featureIndexPath, `${finalContent}\n`);
-
-  logger.info("feature.export.updated", {
-    path: featureIndexPath,
-  });
-}
-
-async function syncFeatureDomainIndex(params: { domainDirectory: string }): Promise<void> {
-  const { domainDirectory } = params;
-
-  const entries = await readdir(domainDirectory, {
-    withFileTypes: true,
-  });
-
-  const featureDirectories = entries
-    .filter((entry) => entry.isDirectory())
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const lines: string[] = [];
-
-  for (const featureDirectory of featureDirectories) {
-    const featureIndexPath = path.join(domainDirectory, featureDirectory.name, "index.ts");
-
-    if (!(await exists(featureIndexPath))) {
-      continue;
-    }
-
-    const content = await readFile(featureIndexPath, "utf8");
-
-    const exportNames = extractRuntimeExportNames(content);
-
-    if (exportNames.length === 0) {
-      continue;
-    }
-
-    lines.push(createNamedExportStatement(exportNames, `./${featureDirectory.name}`));
-  }
-
-  const domainIndexPath = path.join(domainDirectory, "index.ts");
-
-  await writeFile(domainIndexPath, `${lines.join("\n")}\n`);
-
-  logger.info("feature.domain_export.updated", {
-    path: domainIndexPath,
-  });
-}
-
 function createGeneratedFiles(params: {
   componentDirectory: string;
   componentName: string;
@@ -491,13 +325,13 @@ async function assertGeneratedFilesCanBeWritten(
   );
 }
 
-async function writeGeneratedFiles(files: GeneratedFile[]): Promise<void> {
+async function writeGeneratedFiles(files: GeneratedFile[], force: boolean): Promise<void> {
   for (const file of files) {
     await mkdir(path.dirname(file.filePath), {
       recursive: true,
     });
 
-    await writeFile(file.filePath, file.content);
+    await writeFile(file.filePath, file.content, { flag: force ? "w" : "wx" });
 
     logger.info("file.created", {
       path: file.filePath,
@@ -550,17 +384,11 @@ export async function generateFeature(params: GenerateFeatureParams): Promise<vo
     componentName,
   });
 
-  await writeGeneratedFiles(generatedFiles);
+  await writeGeneratedFiles(generatedFiles, options.force);
 
-  await syncFeatureUiIndex(uiDirectory);
-
-  await syncFeatureIndex({
-    featureDirectory,
-  });
-
-  await syncFeatureDomainIndex({
-    domainDirectory,
-  });
+  await exposeComponent(uiDirectory, options.uiName, componentName);
+  await exposeComponent(featureDirectory, "ui", componentName);
+  await exposeComponent(domainDirectory, options.name, componentName);
 
   logger.info("feature.created", {
     app: options.app,

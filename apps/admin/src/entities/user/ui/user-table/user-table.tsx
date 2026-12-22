@@ -28,10 +28,8 @@ function getUserAvatarFallback(user: UserListItemResponse) {
 }
 
 export default function UserTable({ users, getUserHref }: UserTableProps) {
-  const hasDetailLink = Boolean(getUserHref);
-
   return (
-    <Table>
+    <Table className="record-table">
       <TableHeader>
         <TableRow>
           <TableHead>사용자</TableHead>
@@ -40,7 +38,7 @@ export default function UserTable({ users, getUserHref }: UserTableProps) {
           <TableHead>상태</TableHead>
           <TableHead>가입일</TableHead>
           <TableHead>최근 로그인</TableHead>
-          {hasDetailLink ? <TableHead className="text-right">관리</TableHead> : null}
+          {getUserHref ? <TableHead className="text-right">관리</TableHead> : null}
         </TableRow>
       </TableHeader>
 
@@ -48,7 +46,7 @@ export default function UserTable({ users, getUserHref }: UserTableProps) {
         {users.map((user) => (
           <TableRow key={user.id}>
             <TableCell>
-              <div className="flex min-w-56 items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3 xl:min-w-56">
                 <Avatar
                   src={user.avatarUrl ?? undefined}
                   alt={`${getUserDisplayName(user)} 프로필 이미지`}
@@ -57,41 +55,41 @@ export default function UserTable({ users, getUserHref }: UserTableProps) {
                 />
 
                 <div className="min-w-0">
-                  <p className="text-foreground truncate text-sm font-medium">
+                  <p className="text-foreground text-sm font-medium wrap-anywhere">
                     {getUserDisplayName(user)}
                   </p>
-                  <p className="text-muted-foreground truncate text-xs">{user.email}</p>
+                  <p className="text-muted-foreground text-xs wrap-anywhere">{user.email}</p>
                 </div>
               </div>
             </TableCell>
 
-            <TableCell>
+            <TableCell data-label="닉네임">
               <span className="text-foreground text-sm">{user.nickname}</span>
             </TableCell>
 
-            <TableCell>
+            <TableCell data-label="권한">
               <UserRoleBadge role={user.role} />
             </TableCell>
 
-            <TableCell>
+            <TableCell data-label="상태">
               <UserStatusBadge status={user.status} />
             </TableCell>
 
-            <TableCell>
-              <span className="text-muted-foreground text-sm whitespace-nowrap">
+            <TableCell data-label="가입일">
+              <span className="text-muted-foreground text-sm">
                 {formatUserDate(user.createdAt)}
               </span>
             </TableCell>
 
-            <TableCell>
-              <span className="text-muted-foreground text-sm whitespace-nowrap">
+            <TableCell data-label="최근 로그인">
+              <span className="text-muted-foreground text-sm">
                 {formatUserDate(user.lastLoginAt)}
               </span>
             </TableCell>
 
-            {hasDetailLink ? (
+            {getUserHref ? (
               <TableCell className="text-right">
-                <LinkButton href={getUserHref?.(user.id) ?? "#"} variant="outline" size="sm">
+                <LinkButton href={getUserHref(user.id)} variant="outline" size="sm">
                   상세
                 </LinkButton>
               </TableCell>

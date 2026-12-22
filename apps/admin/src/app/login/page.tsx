@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { getConfiguredOAuthProviderIds } from "@repo/auth/server";
+
 import { LoginView } from "@/views/login-view";
 
 export const metadata: Metadata = {
@@ -27,5 +29,5 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const error = getSearchParamValue(resolvedSearchParams?.error);
 
-  return <LoginView error={error} />;
+  return <LoginView providers={getConfiguredOAuthProviderIds()} error={error} />;
 }

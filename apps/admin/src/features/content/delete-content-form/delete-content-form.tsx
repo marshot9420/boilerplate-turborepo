@@ -107,7 +107,7 @@ export default function DeleteContentForm({
             </ConfirmDialogDescription>
           </ConfirmDialogHeader>
 
-          <form action={formAction}>
+          <form noValidate action={formAction}>
             <input type="hidden" name="id" value={contentId} />
 
             <ConfirmDialogFooter>

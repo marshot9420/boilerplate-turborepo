@@ -9,6 +9,9 @@
     "./react": "./react.ts"
   },
   "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "check-types": "tsc --noEmit",
     "clean": "rm -rf node_modules .turbo"
   },
   "devDependencies": {
@@ -16,14 +19,14 @@
     "@repo/typescript-config": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
-    "@storybook/nextjs-vite": "^10.6.6",
+    "@storybook/nextjs-vite": "catalog:",
     "@storybook/react-vite": "catalog:",
     "eslint": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.4",
+    "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "catalog:"
   }
 }

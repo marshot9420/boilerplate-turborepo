@@ -1,61 +1,9 @@
-# CLAUDE.local.md
+# 개인 작업 설정
 
-Copy `CLAUDE.local.example.md` to `CLAUDE.local.md` when personal project-specific instructions are needed.
+필요할 때 이 파일을 `CLAUDE.local.md`로 복사해 작성하세요. 개인 파일은 커밋하지 않으며 비밀값과 인증 정보를 기록하지 않습니다. 공통 구조와 컨벤션은 [프로젝트 문서](docs/00_문서_가이드.md)를 따릅니다.
 
-Do not commit `CLAUDE.local.md`.
+- 주로 개발하는 앱과 로컬 포트
+- 자주 실행하는 테스트 명령
+- 설명 방식과 작업 선호 사항
 
-Do not store secrets, credentials, tokens, passwords, or private environment values in this file.
-
-Project architecture and conventions remain defined by `CLAUDE.md` and `docs/*`.
-
-Personal instructions should not redefine project-wide architecture or conventions.
-
-## Local Environment
-
-Preferred development app:
-
-```txt
-web:
-admin:
-```
-
-Local ports:
-
-```txt
-web:
-admin:
-```
-
-Preferred test command:
-
-```txt
-pnpm test
-```
-
-Other local notes:
-
-```txt
-
-```
-
-## Working Preferences
-
-Example personal preferences:
-
-```txt
-Ask before installing or removing dependencies.
-
-Explain the architectural impact before applying large structural refactors.
-
-Prefer running targeted tests during implementation and repository-wide validation after completion.
-```
-
-## Local Claude Code Settings
-
-Personal Claude Code permissions and machine-specific settings belong in:
-
-```txt
-.claude/settings.local.json
-```
-
-Use `.claude/settings.local.example.json` as the starting point when needed.
+개인 권한이나 장비별 설정은 [설정 예제](.claude/settings.local.example.json)를 복사해 `.claude/settings.local.json`에 둡니다.

@@ -15,7 +15,7 @@ export default function ContentCard({ content }: ContentCardProps) {
   return (
     <Link
       href={URLS.CLIENT.CONTENTS_DETAIL(content.id)}
-      className="block h-full rounded-xl focus-visible:outline-none"
+      className="group block h-full rounded-xl"
       aria-label={`${content.title} 상세 보기`}
     >
       <Card variant="default" interactive className="h-full p-5">
@@ -34,10 +34,14 @@ export default function ContentCard({ content }: ContentCardProps) {
               </Badge>
             </div>
 
-            <h2 className="line-clamp-2 text-lg font-semibold tracking-tight">{content.title}</h2>
+            <h2 className="group-hover:text-primary line-clamp-2 text-lg font-semibold tracking-tight wrap-anywhere break-keep">
+              {content.title}
+            </h2>
           </div>
 
-          <p className="text-muted-foreground truncate text-xs">작성자 {content.authorId}</p>
+          <p className="text-primary mt-3 text-sm font-medium">
+            글 읽기 <span aria-hidden="true">→</span>
+          </p>
         </article>
       </Card>
     </Link>

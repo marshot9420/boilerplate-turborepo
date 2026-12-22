@@ -3,15 +3,30 @@ import path from "node:path";
 
 const ignoredDirectories = new Set([
   ".git",
+  ".auth",
   ".next",
   ".turbo",
+  ".vercel",
   "coverage",
   "dist",
   "node_modules",
   "out",
+  "playwright-report",
+  "secrets",
+  "storybook-static",
+  "test-results",
+  "third-party",
 ]);
 
-const ignoredFilenames = new Set(["pnpm-lock.yaml"]);
+const ignoredFilenames = new Set([
+  "pnpm-lock.yaml",
+  "CLAUDE.local.md",
+  "settings.local.json",
+  "LICENSE",
+  "THIRD_PARTY_NOTICES.md",
+  "RELEASE_MANIFEST.json",
+  "PURCHASE_TERMS.md",
+]);
 
 const targetExtensions = new Set([
   ".cjs",
@@ -60,6 +75,13 @@ export function normalizeScopeName(value: string): string {
 
 export function toScope(scopeName: string): string {
   return `@${scopeName}`;
+}
+
+export function replaceScopeReferences(content: string, from: string, to: string): string {
+  validateScopeName(from);
+  validateScopeName(to);
+  // Match an entire workspace scope, including npm registry declarations.
+  return content.replace(new RegExp(`@${from}(?=[/:])`, "g"), toScope(to));
 }
 
 export function toSnakeProjectName(projectName: string): string {

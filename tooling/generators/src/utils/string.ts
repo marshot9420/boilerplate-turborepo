@@ -22,10 +22,18 @@ export function toConstantCase(value: string) {
 }
 
 export function toKebabCase(value: string) {
-  return value
+  const normalized = value
     .replace(/([a-z])([A-Z])/g, "$1-$2")
     .split(/[-_\s]+/)
     .filter(Boolean)
     .join("-")
     .toLowerCase();
+
+  if (!/^[a-z][a-z0-9-]*$/.test(normalized)) {
+    throw new Error(
+      "[generators] use a name starting with a letter and containing only letters, numbers, or word separators.",
+    );
+  }
+
+  return normalized;
 }

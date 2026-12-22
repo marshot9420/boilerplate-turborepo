@@ -1,0 +1,1 @@
+export { CreateInquiryView } from "./ui";

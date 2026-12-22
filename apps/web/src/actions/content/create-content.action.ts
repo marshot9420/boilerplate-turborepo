@@ -34,6 +34,7 @@ export async function createContentAction(
 
   if (result.ok) {
     revalidatePath(URLS.CLIENT.HOME);
+    revalidatePath(URLS.CLIENT.CONTENTS);
     revalidatePath(URLS.CLIENT.MY_PAGE);
   }
 

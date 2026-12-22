@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-import { useActionState, useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ActionResult } from "@repo/core/action";
 import { getFieldError, getFormError } from "@repo/design-system/form";
@@ -53,7 +53,8 @@ export default function UpdateContentForm({
   successHref,
 }: UpdateContentFormProps) {
   const router = useRouter();
-  const [state, formAction] = useActionState(action, initialState);
+  const [state, formAction, pending] = useActionState(action, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
   const hydrated = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
 
   const titleId = useId();
@@ -66,8 +67,8 @@ export default function UpdateContentForm({
   const contentDescriptionId = useId();
   const contentErrorId = useId();
 
-  const [titleLength, setTitleLength] = useState(content.title.length);
-  const [contentLength, setContentLength] = useState(content.content.length);
+  const [title, setTitle] = useState(content.title);
+  const [body, setBody] = useState(content.content);
 
   const titleError = getFieldError(state, "title");
   const bodyError = getFieldError(state, "content");
@@ -79,18 +80,23 @@ export default function UpdateContentForm({
     }
 
     toastActionResult(state);
+    if (!state.ok) {
+      const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      (invalid ?? formRef.current?.querySelector<HTMLElement>('[role="alert"]'))?.focus();
+      return;
+    }
 
-    if (state.ok && successHref) {
+    if (successHref) {
       router.replace(successHref);
     }
   }, [router, state, successHref]);
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form ref={formRef} noValidate aria-busy={pending} action={formAction} className="space-y-6">
       <input type="hidden" name="id" value={content.id} />
 
       {formError ? (
-        <Alert tone="danger" role="alert">
+        <Alert tone="danger" role="alert" tabIndex={-1}>
           <AlertDescription>{formError}</AlertDescription>
         </Alert>
       ) : null}
@@ -100,17 +106,18 @@ export default function UpdateContentForm({
           <FieldLabel htmlFor={titleId}>제목</FieldLabel>
 
           <FieldDescription id={titleCounterId} size="sm" className="shrink-0 tabular-nums">
-            {titleLength}/{CONTENT.TITLE.MAX_LENGTH}
+            {title.length}/{CONTENT.TITLE.MAX_LENGTH}
           </FieldDescription>
         </div>
 
         <Input
           id={titleId}
           name="title"
+          value={title}
+          readOnly={pending}
           type="text"
           required
           maxLength={CONTENT.TITLE.MAX_LENGTH}
-          defaultValue={content.title}
           disabled={!hydrated}
           placeholder="콘텐츠 제목을 입력해 주세요."
           aria-invalid={titleError ? true : undefined}
@@ -121,7 +128,7 @@ export default function UpdateContentForm({
           )}
           data-invalid={titleError ? "true" : undefined}
           onChange={(event) => {
-            setTitleLength(event.currentTarget.value.length);
+            setTitle(event.currentTarget.value);
           }}
         />
 
@@ -137,18 +144,20 @@ export default function UpdateContentForm({
           <FieldLabel htmlFor={contentId}>본문</FieldLabel>
 
           <FieldDescription id={contentCounterId} size="sm" className="shrink-0 tabular-nums">
-            {contentLength}자
+            {body.length}자
           </FieldDescription>
         </div>
 
         <Textarea
           id={contentId}
           name="content"
+          value={body}
+          readOnly={pending}
           required
-          defaultValue={content.content}
           disabled={!hydrated}
           placeholder="콘텐츠 본문을 입력해 주세요."
-          className="min-h-60 resize-y"
+          resize="none"
+          className="min-h-60 resize-none"
           aria-invalid={bodyError ? true : undefined}
           aria-describedby={createDescribedBy(
             contentCounterId,
@@ -157,7 +166,7 @@ export default function UpdateContentForm({
           )}
           data-invalid={bodyError ? "true" : undefined}
           onChange={(event) => {
-            setContentLength(event.currentTarget.value.length);
+            setBody(event.currentTarget.value);
           }}
         />
 

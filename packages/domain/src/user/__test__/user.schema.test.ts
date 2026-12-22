@@ -33,6 +33,11 @@ describe("user.schema", () => {
   });
 
   describe("UserListQuerySchema", () => {
+    it("페이지 번호가 조회 범위를 벗어나면 거절한다", () => {
+      expect(UserListQuerySchema.safeParse({ page: "1000000" }).success).toBe(true);
+      expect(UserListQuerySchema.safeParse({ page: "1000001" }).success).toBe(false);
+    });
+
     it("빈 query를 허용한다", () => {
       const result = UserListQuerySchema.safeParse({});
 

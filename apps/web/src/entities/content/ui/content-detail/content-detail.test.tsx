@@ -35,10 +35,10 @@ describe("ContentDetail", () => {
     expect(screen.getByText("공개")).toBeInTheDocument();
   });
 
-  it("작성자 식별자를 렌더링한다", () => {
+  it("작성자 내부 식별자를 표시하지 않는다", () => {
     render(<ContentDetail content={content} />);
 
-    expect(screen.getByText("author-id")).toBeInTheDocument();
+    expect(screen.queryByText(/author-id/)).toBeNull();
   });
 
   it("목록으로 돌아가기 링크를 렌더링한다", () => {

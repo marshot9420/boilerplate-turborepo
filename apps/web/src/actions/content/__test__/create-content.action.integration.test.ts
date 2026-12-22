@@ -133,7 +133,8 @@ describe("createContentAction integration", () => {
       authorId: author.id,
     });
 
-    expect(revalidatePath).toHaveBeenCalledTimes(2);
+    expect(revalidatePath).toHaveBeenCalledTimes(3);
+    expect(revalidatePath).toHaveBeenCalledWith(URLS.CLIENT.CONTENTS);
     expect(revalidatePath).toHaveBeenCalledWith(URLS.CLIENT.HOME);
     expect(revalidatePath).toHaveBeenCalledWith(URLS.CLIENT.MY_PAGE);
   });

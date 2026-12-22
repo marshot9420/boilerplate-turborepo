@@ -8,6 +8,7 @@
   },
   "scripts": {
     "init-project": "node src/init-project.ts",
+    "setup:env": "node src/setup-env.ts",
     "setup:scope": "node src/setup-scope.ts",
     "seed": "tsx src/seed.ts",
     "seed:e2e": "tsx src/seed-e2e.ts",
@@ -16,7 +17,7 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "check-types": "tsc --noEmit",
-    "check:boundaries": "tsx src/check-boundaries.ts"
+    "check:boundaries": "node src/check-boundaries.ts"
   },
   "dependencies": {
     "@repo/database": "workspace:*",

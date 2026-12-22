@@ -1,0 +1,21 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["apps/web/src", "apps/admin/src", "packages/design-system/src"],
+  "locale": "ko-KR",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": ["Form", "Select/Listbox", "Scrollbar", "Toast", "CRUD"],
+  "ownership": {
+    "Select/Listbox": "native",
+    "Date": "native"
+  },
+  "requiredCommands": ["check", "test", "e2e"],
+  "commands": {
+    "check": "pnpm check",
+    "test": "pnpm test",
+    "e2e": "pnpm test:e2e"
+  },
+  "evidence": {
+    "crudFullFlow": "apps/web/e2e/content-flow.spec.ts",
+    "failurePaths": "apps/web/e2e/content-access.spec.ts"
+  }
+}

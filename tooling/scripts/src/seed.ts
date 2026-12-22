@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,10 +6,6 @@ import { loadSeedEnv } from "./seed-env.ts";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(currentDir, "../../..");
-
-function hashToken(token: string) {
-  return createHash("sha256").update(token).digest("hex");
-}
 
 function addDays(date: Date, days: number) {
   const nextDate = new Date(date);
@@ -242,80 +238,77 @@ const SEED_OAUTH_ACCOUNTS = [
 const SEED_CONTENTS = [
   {
     id: createSeedUuid(201),
-    title: "공개 콘텐츠 01",
+    title: "30분으로 줄인 주간 회고",
     content:
-      "일반 사용자 01이 작성한 공개 콘텐츠입니다. 기본 목록 노출과 상세 조회 테스트에 사용할 수 있습니다.",
+      "지난주에는 잘한 일, 막힌 일, 다음 시도 한 가지씩만 적었습니다. 이야기할 주제가 선명해지자 회고가 끝난 직후 다음 작업을 시작할 수 있었어요.",
     status: "PUBLISHED",
     authorKey: "normal01",
   },
   {
     id: createSeedUuid(202),
-    title: "공개 콘텐츠 02",
+    title: "종이로 먼저 그려 본 예약 화면",
     content:
-      "일반 사용자 02가 작성한 공개 콘텐츠입니다. 페이지네이션과 정렬 테스트에 사용할 수 있습니다.",
+      "달력에서 날짜를 먼저 누를까요, 시간부터 고를까요? 종이 카드를 바꿔 가며 예약을 받아 보니 주말만 찾는 사람과 빈 시간부터 찾는 사람이 달랐습니다.",
     status: "PUBLISHED",
     authorKey: "normal02",
   },
   {
     id: createSeedUuid(203),
-    title: "공개 콘텐츠 03",
+    title: "첫 사용자가 멈춘 곳은 가입 버튼이었어요",
     content:
-      "일반 사용자 03이 작성한 공개 콘텐츠입니다. 작성자 정보 표시 테스트에 사용할 수 있습니다.",
+      "회원 가입 뒤에 무엇이 나오는지 알 수 없다는 이야기를 들었습니다. 가입 전에 예시 노트를 하나 읽을 수 있게 열어 둔 뒤 다시 사용을 부탁했어요.",
     status: "PUBLISHED",
     authorKey: "normal03",
   },
   {
     id: createSeedUuid(204),
-    title: "공개 콘텐츠 04",
+    title: "빈 화면에 첫 문장을 넣어 봤습니다",
     content:
-      "일반 사용자 04가 작성한 공개 콘텐츠입니다. 사용자별 콘텐츠 목록 테스트에 사용할 수 있습니다.",
+      "아무것도 없는 편집기를 켜면 한참을 망설이게 됩니다. 오늘 해결한 문제를 한 줄로 적어 달라는 질문을 제목 아래에 넣었습니다.",
     status: "PUBLISHED",
     authorKey: "normal04",
   },
   {
     id: createSeedUuid(205),
-    title: "공개 콘텐츠 05",
+    title: "동네 책방 지도를 만든 주말",
     content:
-      "일반 사용자 05가 작성한 공개 콘텐츠입니다. 검색어 필터링 테스트에 사용할 수 있습니다.",
+      "처음에는 지도에 책방 위치만 표시했습니다. 직접 세 곳을 돌고 나니 화요일에 문을 여는지, 조용히 앉아 읽을 수 있는지가 더 궁금해졌어요. 다음에는 이 두 가지를 표시해 보려고 합니다.",
     status: "PUBLISHED",
     authorKey: "normal05",
   },
   {
     id: createSeedUuid(206),
-    title: "관리자 공지 콘텐츠",
+    title: "작업 노트에 처음 글을 쓴다면",
     content:
-      "관리자가 작성한 공개 공지 콘텐츠입니다. 관리자 작성 콘텐츠 표시 테스트에 사용할 수 있습니다.",
+      "오늘 만든 것과 그 과정에서 바뀐 생각을 한 가지씩 적어 보세요. 완성 전이라도 좋습니다. 글은 누구나 읽을 수 있으니 개인 정보와 비공개 자료는 빼 주세요.",
     status: "PUBLISHED",
     authorKey: "admin",
   },
   {
     id: createSeedUuid(207),
-    title: "숨김 콘텐츠 01",
-    content:
-      "숨김 상태의 콘텐츠입니다. 일반 사용자 화면에서 제외되는지 확인할 때 사용할 수 있습니다.",
+    title: "인터뷰 기록 정리하기",
+    content: "공개하기 전에 참여자의 동의를 확인하고 인용문을 정리하고 있습니다.",
     status: "HIDDEN",
     authorKey: "normal01",
   },
   {
     id: createSeedUuid(208),
-    title: "숨김 콘텐츠 02",
-    content:
-      "운영 관리자가 숨긴 콘텐츠입니다. 관리자 화면의 상태 변경 테스트에 사용할 수 있습니다.",
+    title: "새 로고 후보 두 가지",
+    content: "디자인 검토가 끝난 뒤 작업 과정을 공유할 예정입니다.",
     status: "HIDDEN",
     authorKey: "manager",
   },
   {
     id: createSeedUuid(209),
-    title: "삭제된 콘텐츠 01",
-    content: "삭제 상태로 표시되는 콘텐츠입니다. 소프트 삭제 필터링 테스트에 사용할 수 있습니다.",
+    title: "지난달 모임 신청 안내",
+    content: "신청이 마감된 모임입니다.",
     status: "DELETED",
     authorKey: "normal02",
   },
   {
     id: createSeedUuid(210),
-    title: "삭제된 콘텐츠 02",
-    content:
-      "관리자에 의해 삭제된 콘텐츠입니다. 관리자 복구/삭제 정책 테스트에 사용할 수 있습니다.",
+    title: "초기 화면 점검 메모",
+    content: "첫 버전의 화면 점검을 마쳤습니다.",
     status: "DELETED",
     authorKey: "manager",
   },
@@ -330,7 +323,6 @@ const SEED_CONTENTS = [
 const SEED_SESSIONS = [
   {
     id: createSeedUuid(301),
-    tokenHash: hashToken("seed-admin-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -339,7 +331,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(302),
-    tokenHash: hashToken("seed-manager-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -348,7 +339,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(303),
-    tokenHash: hashToken("seed-user-01-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -357,7 +347,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(304),
-    tokenHash: hashToken("seed-user-02-active-session-token"),
     expiresAt: addDays(now, 14),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -366,7 +355,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(305),
-    tokenHash: hashToken("seed-user-03-active-session-token"),
     expiresAt: addDays(now, 7),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -375,7 +363,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(306),
-    tokenHash: hashToken("seed-user-04-expired-session-token"),
     expiresAt: addDays(now, -1),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -384,7 +371,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(307),
-    tokenHash: hashToken("seed-user-05-expired-session-token"),
     expiresAt: addDays(now, -3),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -393,7 +379,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(308),
-    tokenHash: hashToken("seed-user-01-revoked-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: addDays(now, -1),
     ipAddress: "127.0.0.1",
@@ -402,7 +387,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(309),
-    tokenHash: hashToken("seed-suspended-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -411,7 +395,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(310),
-    tokenHash: hashToken("seed-banned-revoked-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: addDays(now, -7),
     ipAddress: "127.0.0.1",
@@ -420,7 +403,6 @@ const SEED_SESSIONS = [
   },
 ] as const satisfies ReadonlyArray<{
   id: string;
-  tokenHash: string;
   expiresAt: Date;
   revokedAt: Date | null;
   ipAddress: string;
@@ -493,7 +475,8 @@ async function main() {
       });
     }
 
-    for (const content of SEED_CONTENTS) {
+    for (const [index, content] of SEED_CONTENTS.entries()) {
+      const writtenAt = addDays(now, index - SEED_CONTENTS.length + 1);
       const author = getSeedUser(usersByKey, content.authorKey);
 
       await transaction.content.upsert({
@@ -502,6 +485,8 @@ async function main() {
         },
         create: {
           id: content.id,
+          createdAt: writtenAt,
+          updatedAt: writtenAt,
           title: content.title,
           content: content.content,
           status: content.status,
@@ -512,6 +497,8 @@ async function main() {
           },
         },
         update: {
+          createdAt: writtenAt,
+          updatedAt: writtenAt,
           title: content.title,
           content: content.content,
           status: content.status,
@@ -526,6 +513,8 @@ async function main() {
 
     for (const session of SEED_SESSIONS) {
       const user = getSeedUser(usersByKey, session.userKey);
+      // Seed session states without issuing a usable login token. Rotate old fixtures on re-seed.
+      const tokenHash = randomBytes(32).toString("hex");
 
       await transaction.userSession.upsert({
         where: {
@@ -533,7 +522,7 @@ async function main() {
         },
         create: {
           id: session.id,
-          tokenHash: session.tokenHash,
+          tokenHash,
           expiresAt: session.expiresAt,
           revokedAt: session.revokedAt,
           ipAddress: session.ipAddress,
@@ -545,7 +534,7 @@ async function main() {
           },
         },
         update: {
-          tokenHash: session.tokenHash,
+          tokenHash,
           expiresAt: session.expiresAt,
           revokedAt: session.revokedAt,
           ipAddress: session.ipAddress,

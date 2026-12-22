@@ -7,16 +7,14 @@ node_modules
 
 # Local env files
 .env
-.env.local
-.env.*.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
 !.env.example
 !.env.test.example
 !.env.e2e.example
 
 # Testing
+__pycache__/
+.pnpm-store/
 coverage
 playwright-report
 test-results
@@ -49,5 +47,9 @@ yarn-error.log*
 # Claude
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Managed by Next.js during local development. Shared instructions live at the root.
+/apps/web/AGENTS.md
+/apps/admin/AGENTS.md
 
 /MEMO.md

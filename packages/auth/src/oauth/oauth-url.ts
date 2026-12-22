@@ -2,7 +2,7 @@ import "server-only";
 
 import { serverEnv } from "@repo/env/server";
 
-import type { OAuthProviderId } from "./oauth-provider";
+import { OAuthProviderIds, type OAuthProviderId } from "./oauth-provider";
 import { createOAuthState, setOAuthStateCookie } from "./oauth-state";
 
 const OAuthAuthorizeEndpointMap = {
@@ -49,6 +49,11 @@ function getOAuthClientId(providerId: OAuthProviderId): string {
     case "kakao":
       return serverEnv.KAKAO_CLIENT_ID;
   }
+}
+
+export function getConfiguredOAuthProviderIds(): OAuthProviderId[] {
+  // The environment schema requires client ID and secret to be configured together.
+  return OAuthProviderIds.filter((id) => getOAuthClientId(id));
 }
 
 function createOAuthRedirectUri(params: { appBaseUrl: string; callbackPath: string }): string {

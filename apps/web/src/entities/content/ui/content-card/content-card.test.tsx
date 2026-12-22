@@ -34,10 +34,10 @@ describe("ContentCard", () => {
     expect(screen.getByText("공개")).toBeInTheDocument();
   });
 
-  it("작성자 식별자를 렌더링한다", () => {
+  it("작성자 내부 식별자를 표시하지 않는다", () => {
     render(<ContentCard content={content} />);
 
-    expect(screen.getByText("작성자 author-id")).toBeInTheDocument();
+    expect(screen.queryByText(/author-id/)).toBeNull();
   });
 
   it("article 랜드마크를 렌더링한다", () => {

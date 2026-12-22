@@ -43,6 +43,8 @@ model User {
     oauthAccounts UserOAuthAccount[]
     sessions      UserSession[]
     contents      Content[]
+    inquiries     Inquiry[]          @relation("InquiryAuthor")
+    answers       Inquiry[]          @relation("InquiryResponder")
 
     @@index([role])
     @@index([status])
@@ -115,4 +117,27 @@ model Content {
     @@index([authorId, createdAt])
     @@index([status, createdAt])
     @@map("posts")
+}
+
+model Inquiry {
+    id        String @id @default(uuid()) @db.Uuid
+    requestId String @map("request_id") @db.Uuid
+
+    title   String  @db.VarChar(100)
+    message String  @db.VarChar(2000)
+    answer  String? @db.VarChar(4000)
+
+    createdAt  DateTime  @default(now()) @map("created_at")
+    answeredAt DateTime? @map("answered_at")
+
+    authorId    String  @map("author_id") @db.Uuid
+    author      User    @relation("InquiryAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+    responderId String? @map("responder_id") @db.Uuid
+    responder   User?   @relation("InquiryResponder", fields: [responderId], references: [id], onDelete: SetNull)
+
+    @@unique([authorId, requestId])
+    @@index([authorId, createdAt, id])
+    @@index([createdAt, id])
+    @@index([answeredAt, createdAt, id])
+    @@map("inquiries")
 }

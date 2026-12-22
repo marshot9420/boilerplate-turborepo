@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { handleOAuthCallback, parseOAuthProviderId } from "@repo/auth/server";
+import {
+  handleOAuthCallback,
+  getConfiguredOAuthProviderIds,
+  parseOAuthProviderId,
+} from "@repo/auth/server";
 import { USER_ERROR_CODE } from "@repo/domain/user/server";
 
 import { serverEnv } from "@/config/server-env";
@@ -35,7 +39,7 @@ export async function GET(
   const { provider } = await context.params;
   const providerId = parseOAuthProviderId(provider);
 
-  if (!providerId) {
+  if (!providerId || !getConfiguredOAuthProviderIds().includes(providerId)) {
     return NextResponse.redirect(
       createAdminUrl(`${URLS.CLIENT.LOGIN}?error=invalid_oauth_provider`),
     );

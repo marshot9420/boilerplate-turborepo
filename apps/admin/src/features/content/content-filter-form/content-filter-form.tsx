@@ -8,6 +8,8 @@ export interface ContentFilterFormValues {
   status?: ContentFilterValue;
   authorId?: ContentFilterValue;
   limit?: ContentFilterValue;
+  sort?: ContentFilterValue;
+  order?: ContentFilterValue;
 }
 
 export interface ContentFilterFormProps {
@@ -26,9 +28,15 @@ export default function ContentFilterForm({ defaultValues }: ContentFilterFormPr
   const defaultStatus = getDefaultValue(defaultValues?.status);
   const defaultAuthorId = getDefaultValue(defaultValues?.authorId);
   const defaultLimit = getDefaultValue(defaultValues?.limit) || "20";
+  const sort = getDefaultValue(defaultValues?.sort);
+  const order = getDefaultValue(defaultValues?.order);
+  const limits = Array.from(new Set(["10", "20", "50", "100", defaultLimit])).sort(
+    (a, b) => Number(a) - Number(b),
+  );
 
   return (
     <form
+      noValidate
       action={URLS.CLIENT.CONTENTS}
       method="get"
       className="grid gap-3 md:grid-cols-[1fr_1fr_auto_auto]"
@@ -66,12 +74,16 @@ export default function ContentFilterForm({ defaultValues }: ContentFilterFormPr
         </label>
 
         <Select id="content-limit" name="limit" defaultValue={defaultLimit}>
-          <option value="10">10개</option>
-          <option value="20">20개</option>
-          <option value="50">50개</option>
-          <option value="100">100개</option>
+          {limits.map((value) => (
+            <option key={value} value={value}>
+              {value}개
+            </option>
+          ))}
         </Select>
       </div>
+
+      {sort ? <input type="hidden" name="sort" value={sort} /> : null}
+      {order ? <input type="hidden" name="order" value={order} /> : null}
 
       <div className="flex items-end gap-2">
         <Button type="submit">조회</Button>

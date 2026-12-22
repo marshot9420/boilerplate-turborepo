@@ -36,21 +36,24 @@ describe("Admin OAuth Start Route", () => {
     setCookieMock.mockClear();
   });
 
-  it("유효하지 않은 provider면 로그인 페이지로 redirect한다", async () => {
-    const request = new NextRequest(`${adminAppUrl}/api/auth/unknown`);
+  it.each(["unknown", "naver"])(
+    "미지원 또는 미설정 provider %s는 로그인 화면으로 돌려보낸다",
+    async (provider) => {
+      const request = new NextRequest(`${adminAppUrl}/api/auth/${provider}`);
 
-    const response = await GET(request, {
-      params: Promise.resolve({
-        provider: "unknown",
-      }),
-    });
+      const response = await GET(request, {
+        params: Promise.resolve({
+          provider,
+        }),
+      });
 
-    expect(setCookieMock).not.toHaveBeenCalled();
-    expect(response.status).toBe(307);
-    expect(response.headers.get("location")).toBe(
-      `${adminAppUrl}${URLS.CLIENT.LOGIN}?error=invalid_oauth_provider`,
-    );
-  });
+      expect(setCookieMock).not.toHaveBeenCalled();
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe(
+        `${adminAppUrl}${URLS.CLIENT.LOGIN}?error=invalid_oauth_provider`,
+      );
+    },
+  );
 
   it.each([
     {

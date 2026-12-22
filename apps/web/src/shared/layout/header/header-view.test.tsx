@@ -19,7 +19,10 @@ describe("HeaderView", () => {
   it("브랜드 링크를 홈으로 연결한다", () => {
     render(<HeaderView />);
 
-    expect(screen.getByRole("link", { name: "Web" })).toHaveAttribute("href", URLS.CLIENT.HOME);
+    expect(screen.getByRole("link", { name: "작업 노트" })).toHaveAttribute(
+      "href",
+      URLS.CLIENT.HOME,
+    );
   });
 
   it("주요 메뉴를 렌더링한다", () => {

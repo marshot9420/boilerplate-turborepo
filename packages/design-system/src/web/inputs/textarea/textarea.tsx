@@ -25,7 +25,7 @@ const textareaVariants = cva(
         lg: "px-4 py-3 text-base",
       },
       resize: {
-        none: "resize-none",
+        none: null,
         vertical: "resize-y",
         horizontal: "resize-x",
         both: "resize",
@@ -55,10 +55,10 @@ const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
         disabled={disabled}
         aria-invalid={resolvedAriaInvalid}
         data-size={size ?? "md"}
-        data-resize={resize ?? "vertical"}
+        data-resize={resize === null ? "none" : (resize ?? "vertical")}
         data-disabled={disabled ? "true" : "false"}
         data-invalid={hasError ? "true" : "false"}
-        className={cn(textareaVariants({ size, resize }), className)}
+        className={cn("resize-none", textareaVariants({ size, resize }), className)}
         {...props}
       />
     );
