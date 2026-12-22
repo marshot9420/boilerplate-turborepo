@@ -20,6 +20,15 @@ describe("ContentFilterForm", () => {
     );
   });
 
+  it("표시 개수가 기본 선택지에 없어도 현재 값과 정렬을 유지한다", () => {
+    render(<ContentFilterForm defaultValues={{ limit: "1", sort: "TITLE", order: "asc" }} />);
+    const select = screen.getByLabelText<HTMLSelectElement>("표시 개수");
+    expect(select).toHaveValue("1");
+    const data = new FormData(select.form!);
+    expect(data.get("sort")).toBe("TITLE");
+    expect(data.get("order")).toBe("asc");
+  });
+
   it("기본 필터 값을 반영한다", () => {
     render(
       <ContentFilterForm
