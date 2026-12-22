@@ -27,6 +27,7 @@ export default function NavigationLink({ item, compact = false }: NavigationLink
   if (compact) {
     return (
       <Link
+        prefetch={false}
         href={item.href}
         aria-current={active ? "page" : undefined}
         className="hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-primary rounded-md px-2.5 py-3 text-sm font-semibold"

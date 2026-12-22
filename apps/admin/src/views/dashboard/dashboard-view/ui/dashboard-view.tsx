@@ -59,7 +59,7 @@ export default function DashboardView({ data }: DashboardViewProps) {
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
           {stats.map(({ label, value, unit, href }) => (
-            <Link key={label} href={href} className="group rounded-lg">
+            <Link prefetch={false} key={label} href={href} className="group rounded-lg">
               <StatCard className="group-hover:border-primary motion-safe:transition-colors">
                 <div className="flex items-center justify-between gap-1">
                   <StatCardTitle className="text-sm tracking-normal">{label}</StatCardTitle>
@@ -83,6 +83,7 @@ export default function DashboardView({ data }: DashboardViewProps) {
             최근 변경된 글
           </h2>
           <Link
+            prefetch={false}
             href={URLS.CLIENT.CONTENTS}
             className="text-primary py-2 text-sm font-semibold hover:underline"
           >
@@ -94,6 +95,7 @@ export default function DashboardView({ data }: DashboardViewProps) {
             {data.recent.map(({ id, title, status, updatedAt }) => (
               <li key={id}>
                 <Link
+                  prefetch={false}
                   className="hover:bg-muted/60 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-5 py-4 text-sm sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-5"
                   href={`${URLS.CLIENT.CONTENTS}/${id}`}
                 >

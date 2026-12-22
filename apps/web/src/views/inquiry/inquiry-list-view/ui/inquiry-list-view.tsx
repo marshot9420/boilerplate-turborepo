@@ -35,6 +35,7 @@ export default function InquiryListView({ data, filter = "all", error }: Inquiry
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav aria-label="문의 상태" className="flex gap-1 text-sm font-medium">
               <Link
+                prefetch={false}
                 className="hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-primary rounded-md px-4 py-3"
                 aria-current={!pending ? "page" : undefined}
                 href={URLS.CLIENT.INQUIRIES}
@@ -42,6 +43,7 @@ export default function InquiryListView({ data, filter = "all", error }: Inquiry
                 전체
               </Link>
               <Link
+                prefetch={false}
                 className="hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-primary rounded-md px-4 py-3"
                 aria-current={pending ? "page" : undefined}
                 href={URLS.CLIENT.INQUIRIES + "?filter=pending"}
@@ -58,6 +60,7 @@ export default function InquiryListView({ data, filter = "all", error }: Inquiry
               {data.items.map((item) => (
                 <li key={item.id}>
                   <Link
+                    prefetch={false}
                     className="hover:bg-muted/60 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-5 sm:px-6"
                     href={
                       URLS.CLIENT.INQUIRY_DETAIL(item.id) + inquiryQueryString({ page, filter })
