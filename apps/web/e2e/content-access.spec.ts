@@ -29,6 +29,8 @@ test.describe("콘텐츠 접근 권한", () => {
     otherUserPage,
     hiddenContent,
   }) => {
+    await page.goto("/");
+    await expect(page.locator("body")).not.toContainText(hiddenContent.title);
     await page.goto(`/contents/${hiddenContent.id}`);
     await expect(
       page.getByRole("heading", { name: hiddenContent.title, exact: true }),

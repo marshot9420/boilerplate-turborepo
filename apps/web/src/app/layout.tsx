@@ -11,8 +11,8 @@ import { Shell } from "@/shared/layout";
 
 export const metadata: Metadata = {
   metadataBase: new URL(serverEnv.WEB_APP_URL),
-  title: "Web",
-  description: "Service application",
+  title: { default: "작업 노트", template: "%s | 작업 노트" },
+  description: "작은 시도부터 첫 출시까지, 만드는 사람들이 작업 과정을 나누는 커뮤니티입니다.",
 };
 
 export default function RootLayout({

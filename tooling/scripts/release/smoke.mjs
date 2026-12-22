@@ -42,5 +42,5 @@ async function smoke(app, path, expected) {
   }
 }
 
-await smoke("web", "/contents", "공개 콘텐츠");
+await smoke("web", "/contents", "동네 책방 지도를 만든 주말");
 await smoke("admin", "/login", "관리자 로그인");

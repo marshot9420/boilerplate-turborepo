@@ -15,7 +15,6 @@ describe("Web Footer", () => {
 
     const currentYear = new Date().getFullYear();
 
-    expect(screen.getByText(`© ${currentYear} Web. All rights reserved.`)).toBeInTheDocument();
-    expect(screen.getByText("Powered by Turborepo Boilerplate.")).toBeInTheDocument();
+    expect(screen.getByText(`© ${currentYear} 작업 노트`)).toBeInTheDocument();
   });
 });
