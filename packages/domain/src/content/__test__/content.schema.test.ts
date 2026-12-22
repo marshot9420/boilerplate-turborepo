@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../content.constant";
 import {
   ContentIdParam,
+  ContentListQuery,
   CreateContentRequest,
   UpdateContentByIdRequest,
   UpdateContentRequest,
@@ -11,6 +12,11 @@ import {
 } from "../content.schema";
 
 describe("content.schema", () => {
+  it("페이지 번호가 조회 범위를 벗어나면 거절한다", () => {
+    expect(ContentListQuery.safeParse({ page: "1000000" }).success).toBe(true);
+    expect(ContentListQuery.safeParse({ page: "1000001" }).success).toBe(false);
+  });
+
   describe("ContentIdParam", () => {
     it("올바른 UUID를 허용한다", () => {
       const result = ContentIdParam.safeParse({

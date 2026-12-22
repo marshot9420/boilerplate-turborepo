@@ -6,6 +6,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { prisma } from "../client";
 import {
   createContentRepository,
+  findContentsRepository,
   softDeleteContentRepository,
   updateContentRepository,
 } from "./content.repository";
@@ -73,6 +74,20 @@ afterAll(async () => {
 });
 
 describe("content.repository integration", () => {
+  it("작성 시각이 같은 글을 여러 페이지에서 중복이나 누락 없이 조회한다", async () => {
+    const { id: authorId } = await createTestUser();
+    const createdAt = new Date("2026-01-01T00:00:00Z");
+    const ids = [randomUUID(), randomUUID(), randomUUID()].sort().reverse();
+    await prisma.content.createMany({
+      data: ids.map((id) => ({ id, authorId, createdAt, title: "공통 제목", content: "본문" })),
+    });
+
+    const first = await findContentsRepository({ authorId, skip: 0, take: 2 });
+    const second = await findContentsRepository({ authorId, skip: 2, take: 2 });
+
+    expect([...first, ...second].map(({ id }) => id)).toEqual(ids);
+  });
+
   describe("createContentRepository", () => {
     it("콘텐츠를 생성하고 기본 상태를 PUBLISHED로 저장한다", async () => {
       const author = await createTestUser();

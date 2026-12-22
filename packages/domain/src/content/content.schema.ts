@@ -22,7 +22,7 @@ export const UpdatableContentStatuses = ["PUBLISHED", "HIDDEN"] as const;
 export const ContentListSortKeys = ["TITLE", "STATUS", "CREATED_AT", "UPDATED_AT"] as const;
 
 export const ContentListQuery = z.object({
-  page: optionalIntegerSchema().pipe(z.number().min(1).optional()),
+  page: optionalIntegerSchema().pipe(z.number().min(1).max(1000000).optional()),
 
   limit: optionalIntegerSchema().pipe(z.number().min(1).max(100).optional()),
 
@@ -32,7 +32,7 @@ export const ContentListQuery = z.object({
 
   sort: optionalEnumSchema(ContentListSortKeys),
 
-  order: optionalEnumSchema(["asc", "desc"]),
+  order: optionalEnumSchema(["asc", "desc"] as const),
 });
 
 export type ContentListQueryInput = z.infer<typeof ContentListQuery>;

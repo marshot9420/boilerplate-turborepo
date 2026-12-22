@@ -23,21 +23,29 @@ export async function findContentByIdRepository(contentId: string): Promise<Cont
   }
 }
 
+const CONTENT_SORT_FIELDS = {
+  TITLE: "title",
+  STATUS: "status",
+  CREATED_AT: "createdAt",
+  UPDATED_AT: "updatedAt",
+} as const;
+
 export async function findContentsRepository(params?: {
+  sort?: keyof typeof CONTENT_SORT_FIELDS;
+  order?: Prisma.SortOrder;
   status?: ContentStatus;
   authorId?: string;
   skip?: number;
   take?: number;
 }): Promise<Content[]> {
   try {
+    const field = CONTENT_SORT_FIELDS[params?.sort ?? "CREATED_AT"];
     return await prisma.content.findMany({
       where: {
         status: params?.status,
         authorId: params?.authorId,
       },
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy: [{ [field]: params?.order ?? "desc" }, { id: "desc" }],
       skip: params?.skip,
       take: params?.take,
     });

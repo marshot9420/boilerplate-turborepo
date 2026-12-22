@@ -121,6 +121,8 @@ export async function getContentsService(
       findContentsRepository({
         status: query.status,
         authorId: query.authorId,
+        sort: query.sort,
+        order: query.order,
         skip: pagination.skip,
         take: pagination.take,
       }),

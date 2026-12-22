@@ -152,9 +152,7 @@ describe("content.repository", () => {
           status: undefined,
           authorId: undefined,
         },
-        orderBy: {
-          createdAt: "desc",
-        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: undefined,
         take: undefined,
       });
@@ -187,14 +185,26 @@ describe("content.repository", () => {
           status,
           authorId: "user-id",
         },
-        orderBy: {
-          createdAt: "desc",
-        },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: 10,
         take: 20,
       });
 
       expect(result).toBe(contents);
+    });
+
+    it.each([
+      ["TITLE", "title"],
+      ["CREATED_AT", "createdAt"],
+      ["UPDATED_AT", "updatedAt"],
+      ["STATUS", "status"],
+    ] as const)("%s 정렬에서 동일 값은 식별자 순으로 구분한다", async (sort, field) => {
+      prismaMock.content.findMany.mockResolvedValue([]);
+      await findContentsRepository({ sort, order: "asc" });
+
+      expect(prismaMock.content.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: [{ [field]: "asc" }, { id: "desc" }] }),
+      );
     });
 
     it("콘텐츠가 없으면 빈 배열을 반환한다", async () => {

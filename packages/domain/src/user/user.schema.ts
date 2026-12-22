@@ -30,7 +30,7 @@ export interface UserListQuery extends ListQuery<UserListSortKey> {
 }
 
 export const UserListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).optional(),
+  page: z.coerce.number().int().min(1).max(1000000).optional(),
 
   limit: z.coerce.number().int().min(1).max(100).optional(),
 
