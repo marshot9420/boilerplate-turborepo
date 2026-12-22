@@ -46,4 +46,8 @@ yarn-error.log*
 CLAUDE.local.md
 .claude/settings.local.json
 
+# Managed by Next.js during local development. Shared instructions live at the root.
+/apps/web/AGENTS.md
+/apps/admin/AGENTS.md
+
 /MEMO.md
