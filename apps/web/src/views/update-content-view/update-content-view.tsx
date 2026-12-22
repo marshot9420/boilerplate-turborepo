@@ -38,8 +38,6 @@ export default function UpdateContentView({ content, errorMessage }: UpdateConte
     <section className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <p className="text-muted-foreground text-sm font-medium">Content</p>
-
           <div className="space-y-3">
             <h1 className="text-foreground text-3xl font-semibold tracking-tight sm:text-4xl">
               콘텐츠 수정
