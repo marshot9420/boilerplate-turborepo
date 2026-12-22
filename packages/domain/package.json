@@ -6,6 +6,8 @@
   "exports": {
     "./content/client": "./src/content/client.ts",
     "./content/server": "./src/content/server.ts",
+    "./dashboard/client": "./src/dashboard/client.ts",
+    "./dashboard/server": "./src/dashboard/server.ts",
     "./user/client": "./src/user/client.ts",
     "./user/server": "./src/user/server.ts"
   },

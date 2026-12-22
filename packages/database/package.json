@@ -6,6 +6,7 @@
   "exports": {
     "./client": "./src/client.ts",
     "./content": "./src/content/index.ts",
+    "./dashboard": "./src/dashboard/index.ts",
     "./errors": "./src/errors/index.ts",
     "./script-client": "./src/script-client.ts",
     "./transaction": "./src/transaction.ts",
