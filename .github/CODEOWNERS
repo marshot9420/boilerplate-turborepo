@@ -4,3 +4,6 @@
 /pnpm-workspace.yaml @marshot9420
 /tooling/scripts/src/audit-*.ts @marshot9420
 /tooling/scripts/config/audit-exceptions.json @marshot9420
+/packages/database/prisma*/ @marshot9420
+/packages/database/prisma*.ts @marshot9420
+/packages/database/deploy.mjs @marshot9420

@@ -31,6 +31,8 @@ pnpm dev
 - [Web 콘텐츠 목록](http://localhost:3000/contents)에서 공개 글 또는 빈 화면을 확인하세요.
 - [Admin 로그인](http://localhost:3001/login)에는 설정한 로그인 방식만 나타납니다. [OAuth 연결과 첫 관리자 준비](packages/auth/README.md)는 별도로 진행하세요.
 
+실제 서비스로 배포할 때는 [두 앱 배포와 인수](docs/23_배포와_인수.md)를 따르세요.
+
 ## AI와 첫 변경하기
 
 Codex는 [AGENTS.md](AGENTS.md), Claude Code는 [CLAUDE.md](CLAUDE.md)에서 시작합니다. 예를 들어 아래 요청은 DB 없이도 확인할 수 있습니다.
