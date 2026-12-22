@@ -1,12 +1,13 @@
+import { getDashboardService } from "@repo/domain/dashboard/server";
+
+import { requirePageAdmin } from "@/shared/auth";
+import { DashboardView } from "@/views/dashboard";
+
 export const runtime = "nodejs";
 
-export default function HomePage() {
-  return (
-    <section className="space-y-2">
-      <h1 className="text-2xl font-semibold tracking-tight">대시보드</h1>
-      <p className="text-muted-foreground text-sm">
-        관리자 샘플 기능을 연결하기 위한 기본 화면입니다.
-      </p>
-    </section>
-  );
+export default async function HomePage() {
+  const session = await requirePageAdmin();
+  const result = await getDashboardService(session.user);
+
+  return <DashboardView data={result.ok ? result.data : undefined} />;
 }

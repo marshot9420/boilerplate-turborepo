@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { SidebarNavLink } from "@repo/design-system/admin";
@@ -8,6 +9,7 @@ import { URLS, type NavigationItem } from "@/constants";
 
 export interface NavigationLinkProps {
   item: NavigationItem;
+  compact?: boolean;
 }
 
 function isActivePath(pathname: string, href: string) {
@@ -18,9 +20,21 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export default function NavigationLink({ item }: NavigationLinkProps) {
+export default function NavigationLink({ item, compact = false }: NavigationLinkProps) {
   const pathname = usePathname();
-  const active = isActivePath(pathname, item.href);
+  const active = isActivePath(pathname ?? "", item.href);
+
+  if (compact) {
+    return (
+      <Link
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className="hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:text-primary rounded-md px-2.5 py-3 text-sm font-semibold"
+      >
+        {item.label}
+      </Link>
+    );
+  }
 
   return (
     <SidebarNavLink

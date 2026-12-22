@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 import {
   Sidebar as SidebarRoot,
   SidebarContent,
@@ -29,9 +31,10 @@ export default function Sidebar({ user, navigationItems = NAVIGATION_ITEMS }: Si
   return (
     <SidebarRoot>
       <SidebarHeader>
-        <div className="min-w-0 px-1">
-          <p className="truncate text-base font-semibold tracking-tight">Boilerplate</p>
-          <p className="text-muted-foreground mt-1 text-xs">Management Console</p>
+        <Image src="/icon.svg" width={34} height={34} alt="" unoptimized />
+        <div className="min-w-0">
+          <p className="truncate text-base font-bold tracking-tight">작업 노트</p>
+          <p className="text-muted-foreground mt-1 text-xs">관리자 메뉴</p>
         </div>
       </SidebarHeader>
 

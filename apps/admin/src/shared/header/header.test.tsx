@@ -8,7 +8,7 @@ describe("Header", () => {
     render(<Header />);
 
     expect(screen.getByRole("banner")).toBeInTheDocument();
-    expect(screen.getByText("Boilerplate")).toBeInTheDocument();
+    expect(screen.getByText("운영 관리")).toBeInTheDocument();
   });
 
   it("actions가 있으면 렌더링한다", () => {

@@ -9,7 +9,14 @@ test.describe("Admin content E2E", () => {
     const contentPath = `/contents/${content.id}`;
     const savedStatus = page.getByRole("definition").filter({ hasText: /^(공개|숨김)$/ });
 
-    await page.goto(contentPath);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "대시보드" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /공개 글/ })).toHaveAttribute(
+      "href",
+      "/contents?status=PUBLISHED",
+    );
+    await page.getByRole("link").filter({ hasText: content.title }).click();
+    await expect(page).toHaveURL((url) => url.pathname === contentPath);
 
     await expect(page.getByRole("heading", { name: content.title, exact: true })).toBeVisible();
     await expect(savedStatus).toHaveText("공개");
@@ -28,6 +35,8 @@ test.describe("Admin content E2E", () => {
     await page.reload();
     await expect(savedStatus).toHaveText("숨김");
 
+    await readerPage.goto("/");
+    await expect(readerPage.locator("body")).not.toContainText(content.title);
     const hiddenResponse = await readerPage.goto(contentPath);
 
     expect(hiddenResponse?.status()).toBe(404);
@@ -51,6 +60,9 @@ test.describe("Admin content E2E", () => {
   });
 
   test("로그인한 일반 사용자는 관리자 콘텐츠에 접근할 수 없다", async ({ userPage }) => {
+    await userPage.goto("/");
+    await expect(userPage).toHaveURL(/\/login/);
+    await expect(userPage.getByText("활성 회원")).toHaveCount(0);
     await userPage.goto("/contents");
 
     await expect(userPage).toHaveURL(

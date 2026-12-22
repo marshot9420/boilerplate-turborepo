@@ -8,7 +8,7 @@ import { ToastProvider } from "@repo/design-system/toast";
 
 import { serverEnv } from "@/config/server-env";
 
-const APP_NAME = "Admin";
+const APP_NAME = "작업 노트 관리";
 
 export const metadata: Metadata = {
   metadataBase: new URL(serverEnv.ADMIN_APP_URL),
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: `%s | ${APP_NAME}`,
   },
 
-  description: "Admin application",
+  description: "작업 노트 운영 관리",
 
   robots: {
     index: false,
