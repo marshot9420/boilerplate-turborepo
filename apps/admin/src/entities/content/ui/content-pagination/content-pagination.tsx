@@ -1,3 +1,5 @@
+"use client";
+
 import type { PaginationMeta } from "@repo/core/pagination";
 import { Pagination } from "@repo/design-system/admin";
 

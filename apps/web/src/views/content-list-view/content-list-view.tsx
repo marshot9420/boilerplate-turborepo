@@ -1,15 +1,16 @@
 import { LinkButton } from "@repo/design-system/web";
-import type { ContentListResponse } from "@repo/domain/content/client";
+import type { ContentListQueryInput, ContentListResponse } from "@repo/domain/content/client";
 
 import { URLS } from "@/constants";
 import { ContentList, ContentPagination } from "@/entities/content";
 
 interface ContentListViewProps {
   data?: ContentListResponse;
+  query?: ContentListQueryInput;
   errorMessage?: string;
 }
 
-export default function ContentListView({ data, errorMessage }: ContentListViewProps) {
+export default function ContentListView({ data, query, errorMessage }: ContentListViewProps) {
   return (
     <section className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -26,7 +27,7 @@ export default function ContentListView({ data, errorMessage }: ContentListViewP
             총 {data.meta.totalCount.toLocaleString("ko-KR")}개
           </p>
           <ContentList contents={data.items} />
-          <ContentPagination meta={data.meta} />
+          <ContentPagination meta={data.meta} query={query} />
         </>
       ) : (
         <div className="border-border bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4">

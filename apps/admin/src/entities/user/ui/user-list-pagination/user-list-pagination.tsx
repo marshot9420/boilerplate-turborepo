@@ -1,3 +1,5 @@
+"use client";
+
 import type { PaginationMeta } from "@repo/core/pagination";
 import { Pagination } from "@repo/design-system/admin";
 import type { UserListQueryInput } from "@repo/domain/user/client";
