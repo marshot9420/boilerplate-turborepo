@@ -15,9 +15,18 @@ const ignoredDirectories = new Set([
   "secrets",
   "storybook-static",
   "test-results",
+  "third-party",
 ]);
 
-const ignoredFilenames = new Set(["pnpm-lock.yaml", "CLAUDE.local.md", "settings.local.json"]);
+const ignoredFilenames = new Set([
+  "pnpm-lock.yaml",
+  "CLAUDE.local.md",
+  "settings.local.json",
+  "LICENSE",
+  "THIRD_PARTY_NOTICES.md",
+  "RELEASE_MANIFEST.json",
+  "PURCHASE_TERMS.md",
+]);
 
 const targetExtensions = new Set([
   ".cjs",

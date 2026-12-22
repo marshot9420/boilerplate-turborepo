@@ -47,6 +47,12 @@ const localEnvFiles = Object.fromEntries(
 const ignoredFiles = Object.fromEntries(
   [
     "pnpm-lock.yaml",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "PURCHASE_TERMS.md",
+    "RELEASE_MANIFEST.json",
+    "third-party/licenses/boilerplate.txt",
+    "third-party/registry.json",
     ".git/config.json",
     ".claude/settings.local.json",
     ".vercel/project.json",
