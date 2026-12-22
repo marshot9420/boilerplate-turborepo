@@ -2,7 +2,7 @@
   "$schema": "./node_modules/turbo/schema.json",
   "ui": "tui",
   "envMode": "strict",
-  "globalEnv": ["CI", "NODE_ENV", "VERCEL_ENV"],
+  "globalEnv": ["CI", "NODE_ENV", "VERCEL", "VERCEL_ENV"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
