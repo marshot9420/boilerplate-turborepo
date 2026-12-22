@@ -20,6 +20,8 @@ pnpm test
 
 여기까지는 실행 중인 DB나 외부 서비스 키가 필요 없습니다. `setup:env`는 누락된 로컬 환경 파일만 만들고 기존 값을 보존합니다. UI만 확인하려면 `pnpm --filter @repo/design-system storybook`으로 [Storybook](http://localhost:6006)을 여세요.
 
+소셜 앱을 등록하기 전에 회원과 관리자 화면을 함께 보려면 [로컬 데모](docs/24_구매자_안내.md#소셜-키-없이-둘러보기)를 실행하세요. 전용 PostgreSQL DB와 Chromium을 준비하면 `pnpm demo`로 두 창이 열립니다.
+
 ### 두 앱 실행하기
 
 [로컬 PostgreSQL 준비](docs/07_데이터베이스.md#로컬-postgresql-준비) 후 `DATABASE_URL`과 `DIRECT_URL`이 모두 **새 개발 DB**를 가리키는지 확인하세요. 다음 첫 두 명령은 DB를 변경합니다.
