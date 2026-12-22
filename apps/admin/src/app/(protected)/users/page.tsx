@@ -1,9 +1,9 @@
-import { requireAdmin } from "@repo/auth/server";
 import { getNumberSearchParam, getSearchParam } from "@repo/core/query";
 import { UserListQuerySchema } from "@repo/domain/user/client";
 import { getUsersService } from "@repo/domain/user/server";
 
 import { URLS } from "@/constants";
+import { requirePageAdmin } from "@/shared/auth";
 import { UserListView } from "@/views";
 
 export const runtime = "nodejs";
@@ -13,7 +13,7 @@ interface UsersPageProps {
 }
 
 export default async function UsersPage({ searchParams }: UsersPageProps) {
-  const session = await requireAdmin();
+  const session = await requirePageAdmin();
 
   const params = new URLSearchParams();
 

@@ -1,7 +1,7 @@
-import { requireAdmin } from "@repo/auth/server";
 import { ContentListQuery } from "@repo/domain/content/client";
 import { getContentsService } from "@repo/domain/content/server";
 
+import { requirePageAdmin } from "@/shared/auth";
 import { ContentListView } from "@/views";
 
 export const runtime = "nodejs";
@@ -13,7 +13,7 @@ interface ContentsPageProps {
 export default async function ContentsPage({ searchParams }: ContentsPageProps) {
   const resolvedSearchParams = await searchParams;
 
-  await requireAdmin();
+  await requirePageAdmin();
 
   const parsed = ContentListQuery.safeParse(resolvedSearchParams);
 
