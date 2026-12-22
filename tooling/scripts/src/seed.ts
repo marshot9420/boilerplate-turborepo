@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,10 +6,6 @@ import { loadSeedEnv } from "./seed-env.ts";
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(currentDir, "../../..");
-
-function hashToken(token: string) {
-  return createHash("sha256").update(token).digest("hex");
-}
 
 function addDays(date: Date, days: number) {
   const nextDate = new Date(date);
@@ -330,7 +326,6 @@ const SEED_CONTENTS = [
 const SEED_SESSIONS = [
   {
     id: createSeedUuid(301),
-    tokenHash: hashToken("seed-admin-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -339,7 +334,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(302),
-    tokenHash: hashToken("seed-manager-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -348,7 +342,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(303),
-    tokenHash: hashToken("seed-user-01-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -357,7 +350,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(304),
-    tokenHash: hashToken("seed-user-02-active-session-token"),
     expiresAt: addDays(now, 14),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -366,7 +358,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(305),
-    tokenHash: hashToken("seed-user-03-active-session-token"),
     expiresAt: addDays(now, 7),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -375,7 +366,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(306),
-    tokenHash: hashToken("seed-user-04-expired-session-token"),
     expiresAt: addDays(now, -1),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -384,7 +374,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(307),
-    tokenHash: hashToken("seed-user-05-expired-session-token"),
     expiresAt: addDays(now, -3),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -393,7 +382,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(308),
-    tokenHash: hashToken("seed-user-01-revoked-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: addDays(now, -1),
     ipAddress: "127.0.0.1",
@@ -402,7 +390,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(309),
-    tokenHash: hashToken("seed-suspended-active-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: null,
     ipAddress: "127.0.0.1",
@@ -411,7 +398,6 @@ const SEED_SESSIONS = [
   },
   {
     id: createSeedUuid(310),
-    tokenHash: hashToken("seed-banned-revoked-session-token"),
     expiresAt: addDays(now, 30),
     revokedAt: addDays(now, -7),
     ipAddress: "127.0.0.1",
@@ -420,7 +406,6 @@ const SEED_SESSIONS = [
   },
 ] as const satisfies ReadonlyArray<{
   id: string;
-  tokenHash: string;
   expiresAt: Date;
   revokedAt: Date | null;
   ipAddress: string;
@@ -526,6 +511,8 @@ async function main() {
 
     for (const session of SEED_SESSIONS) {
       const user = getSeedUser(usersByKey, session.userKey);
+      // Seed session states without issuing a usable login token. Rotate old fixtures on re-seed.
+      const tokenHash = randomBytes(32).toString("hex");
 
       await transaction.userSession.upsert({
         where: {
@@ -533,7 +520,7 @@ async function main() {
         },
         create: {
           id: session.id,
-          tokenHash: session.tokenHash,
+          tokenHash,
           expiresAt: session.expiresAt,
           revokedAt: session.revokedAt,
           ipAddress: session.ipAddress,
@@ -545,7 +532,7 @@ async function main() {
           },
         },
         update: {
-          tokenHash: session.tokenHash,
+          tokenHash,
           expiresAt: session.expiresAt,
           revokedAt: session.revokedAt,
           ipAddress: session.ipAddress,
