@@ -63,7 +63,7 @@ describe("updateContentStatusAction", () => {
     vi.clearAllMocks();
   });
 
-  it("관리자를 actor로 사용해 콘텐츠 상태를 변경하고 CONTENTS 경로를 revalidate 한다", async () => {
+  it("관리자를 actor로 사용해 콘텐츠 상태를 변경하고 대시보드와 글 목록을 revalidate 한다", async () => {
     const formData = new FormData();
     const response = createContentDetailResponse();
 
@@ -121,6 +121,7 @@ describe("updateContentStatusAction", () => {
       },
     );
 
+    expect(nextCacheMock.revalidatePath).toHaveBeenCalledWith("/");
     expect(nextCacheMock.revalidatePath).toHaveBeenCalledWith("/contents");
     expect(result).toEqual(actionResult);
   });

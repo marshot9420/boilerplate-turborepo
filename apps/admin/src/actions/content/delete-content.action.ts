@@ -30,6 +30,7 @@ export async function deleteContentAction(
   });
 
   if (result.ok) {
+    revalidatePath(URLS.CLIENT.HOME);
     revalidatePath(URLS.CLIENT.CONTENTS);
   }
 

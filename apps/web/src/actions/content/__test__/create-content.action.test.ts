@@ -63,7 +63,7 @@ describe("createContentAction", () => {
     vi.clearAllMocks();
   });
 
-  it("현재 사용자를 actor로 사용해 콘텐츠를 생성하고 HOME, MY_PAGE를 revalidate 한다", async () => {
+  it("현재 사용자를 actor로 사용해 콘텐츠를 생성하고 홈, 글 목록과 내 정보를 revalidate 한다", async () => {
     const formData = new FormData();
 
     const response = createContentDetailResponse();
@@ -123,6 +123,7 @@ describe("createContentAction", () => {
     );
 
     expect(nextCacheMock.revalidatePath).toHaveBeenCalledWith("/");
+    expect(nextCacheMock.revalidatePath).toHaveBeenCalledWith("/contents");
     expect(nextCacheMock.revalidatePath).toHaveBeenCalledWith("/me");
     expect(result).toEqual(actionResult);
   });
