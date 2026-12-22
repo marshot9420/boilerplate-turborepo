@@ -1,6 +1,7 @@
-import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { exposeComponent } from "../utils/barrel";
 import { logger } from "../utils/logger";
 import { toKebabCase, toPascalCase } from "../utils/string";
 import { findWorkspaceAppNames, findWorkspaceRoot } from "../utils/workspace";
@@ -43,6 +44,10 @@ function parseFlag(value: string, nextValue: string | undefined): ParsedFlag {
 
   if (!supportedFlags.has(key)) {
     throw new Error(`[view] unsupported option: --${key}`);
+  }
+
+  if (key === "force" && inlineValue !== undefined) {
+    throw new Error("--force does not accept a value.");
   }
 
   if (inlineValue !== undefined) {
@@ -176,80 +181,6 @@ function createViewIndexTemplate(params: { componentName: string }): string {
 `;
 }
 
-function extractRuntimeExportNames(content: string): string[] {
-  const exportNames = new Set<string>();
-
-  const pattern = /export\s*\{([\s\S]*?)\}\s*from\s*["'][^"']+["'];?/g;
-
-  for (const match of content.matchAll(pattern)) {
-    const rawSpecifiers = match[1];
-
-    if (!rawSpecifiers) {
-      continue;
-    }
-
-    for (const rawSpecifier of rawSpecifiers.split(",")) {
-      const specifier = rawSpecifier.trim();
-
-      if (!specifier || specifier.startsWith("type ")) {
-        continue;
-      }
-
-      const aliasParts = specifier.split(/\s+as\s+/);
-      const exportName = aliasParts.at(-1)?.trim();
-
-      if (exportName) {
-        exportNames.add(exportName);
-      }
-    }
-  }
-
-  return [...exportNames].sort((a, b) => a.localeCompare(b));
-}
-
-function createNamedExportStatement(exportNames: string[], modulePath: string): string {
-  return `export { ${exportNames.join(", ")} } from "${modulePath}";`;
-}
-
-async function syncViewDomainIndex(params: { domainDirectory: string }): Promise<void> {
-  const { domainDirectory } = params;
-
-  const entries = await readdir(domainDirectory, {
-    withFileTypes: true,
-  });
-
-  const viewDirectories = entries
-    .filter((entry) => entry.isDirectory())
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const lines: string[] = [];
-
-  for (const viewDirectory of viewDirectories) {
-    const viewIndexPath = path.join(domainDirectory, viewDirectory.name, "index.ts");
-
-    if (!(await exists(viewIndexPath))) {
-      continue;
-    }
-
-    const content = await readFile(viewIndexPath, "utf8");
-    const exportNames = extractRuntimeExportNames(content);
-
-    if (exportNames.length === 0) {
-      continue;
-    }
-
-    lines.push(createNamedExportStatement(exportNames, `./${viewDirectory.name}`));
-  }
-
-  const domainIndexPath = path.join(domainDirectory, "index.ts");
-
-  await writeFile(domainIndexPath, `${lines.join("\n")}\n`);
-
-  logger.info("view.domain_export.updated", {
-    path: domainIndexPath,
-  });
-}
-
 function createGeneratedFiles(params: {
   viewDirectory: string;
   componentName: string;
@@ -311,13 +242,13 @@ async function assertGeneratedFilesCanBeWritten(
   );
 }
 
-async function writeGeneratedFiles(files: GeneratedFile[]): Promise<void> {
+async function writeGeneratedFiles(files: GeneratedFile[], force: boolean): Promise<void> {
   for (const file of files) {
     await mkdir(path.dirname(file.filePath), {
       recursive: true,
     });
 
-    await writeFile(file.filePath, file.content);
+    await writeFile(file.filePath, file.content, { flag: force ? "w" : "wx" });
 
     logger.info("file.created", {
       path: file.filePath,
@@ -363,11 +294,9 @@ export async function generateView(params: GenerateViewParams): Promise<void> {
     componentName,
   });
 
-  await writeGeneratedFiles(generatedFiles);
+  await writeGeneratedFiles(generatedFiles, options.force);
 
-  await syncViewDomainIndex({
-    domainDirectory,
-  });
+  await exposeComponent(domainDirectory, options.name, componentName);
 
   logger.info("view.created", {
     app: options.app,

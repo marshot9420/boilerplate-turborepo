@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   findWorkspaceAppNames,
   findWorkspaceRoot,
-  syncDesignSystemTargetBarrels,
+  exposeComponent,
   toKebabCase,
   toPascalCase,
 } from "../utils";
@@ -57,6 +57,10 @@ function parseFlag(value: string, nextValue: string | undefined): ParsedFlag {
 
   if (!allowedFlags.has(key)) {
     throw new Error(`[component] unsupported option: --${key}`);
+  }
+
+  if (key === "force" && inlineValue !== undefined) {
+    throw new Error("--force does not accept a value.");
   }
 
   if (inlineValue !== undefined) {
@@ -233,7 +237,7 @@ function createComponentStoryTemplate(params: StoryTemplateParams): string {
   const storyTarget = toPascalCase(target);
   const storyCategory = toPascalCase(category);
 
-  return `import type { Meta, StoryObj } from "@storybook/react-vite";
+  return `import type { Meta, StoryObj } from "@repo/storybook-config/react";
 
 import ${componentName} from "./${kebabName}";
 
@@ -333,13 +337,13 @@ async function assertGeneratedFilesCanBeWritten(
   );
 }
 
-async function writeGeneratedFiles(files: GeneratedFile[]): Promise<void> {
+async function writeGeneratedFiles(files: GeneratedFile[], force: boolean): Promise<void> {
   for (const file of files) {
     await mkdir(path.dirname(file.filePath), {
       recursive: true,
     });
 
-    await writeFile(file.filePath, file.content);
+    await writeFile(file.filePath, file.content, { flag: force ? "w" : "wx" });
   }
 }
 
@@ -380,12 +384,15 @@ export async function generateComponent(params: GenerateComponentParams): Promis
   );
 
   for (const generation of generations) {
-    await writeGeneratedFiles(generation.files);
+    await writeGeneratedFiles(generation.files, options.force);
 
-    await syncDesignSystemTargetBarrels({
-      targetPath: generation.targetPath,
-      category: options.category,
-    });
+    await exposeComponent(
+      path.join(generation.targetPath, options.category),
+      options.name,
+      componentName,
+      true,
+    );
+    await exposeComponent(generation.targetPath, options.category, componentName, true);
 
     console.info(`[component] created ${generation.target} component: ${componentName}`);
   }

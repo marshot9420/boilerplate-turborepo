@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { writeFileSafe } from "../utils/file";
 import { addPackageExport } from "../utils/package-json";
 import { toCamelCase, toConstantCase, toKebabCase, toPascalCase } from "../utils/string";
+import { findWorkspaceRoot } from "../utils/workspace";
 
 export interface GenerateDomainOptions {
   name: string;
@@ -15,11 +16,12 @@ export async function generateDomain({ name, repository = false }: GenerateDomai
   const camelName = toCamelCase(kebabName);
   const constantName = toConstantCase(kebabName);
 
-  const domainDir = join(process.cwd(), "../../packages/domain/src", kebabName);
+  const root = await findWorkspaceRoot();
+  const domainDir = join(root, "packages/domain/src", kebabName);
 
-  const domainTestDir = join(domainDir, "test");
+  const domainTestDir = join(domainDir, "__test__");
 
-  const databaseDir = join(process.cwd(), "../../packages/database/src", kebabName);
+  const databaseDir = join(root, "packages/database/src", kebabName);
 
   const domainFiles = [
     {
@@ -40,7 +42,7 @@ export async function generateDomain({ name, repository = false }: GenerateDomai
   updatedAt: string;
 }
 
-export interface ${pascalName}DetailResponse extends ${pascalName}Response {}
+export type ${pascalName}DetailResponse = ${pascalName}Response;
 `,
     },
     {
@@ -92,15 +94,19 @@ export type Update${pascalName}RequestInput = z.infer<
     },
     {
       path: join(domainDir, `${kebabName}.mapper.ts`),
-      content: `import type { ${pascalName} } from "@prisma/client";
-
-import type {
+      content: `import type {
   ${pascalName}DetailResponse,
   ${pascalName}Response,
 } from "./${kebabName}.dto";
 
+interface ${pascalName}Record {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export function to${pascalName}Response(
-  ${camelName}: ${pascalName},
+  ${camelName}: ${pascalName}Record,
 ): ${pascalName}Response {
   return {
     id: ${camelName}.id,
@@ -110,7 +116,7 @@ export function to${pascalName}Response(
 }
 
 export function to${pascalName}DetailResponse(
-  ${camelName}: ${pascalName},
+  ${camelName}: ${pascalName}Record,
 ): ${pascalName}DetailResponse {
   return to${pascalName}Response(${camelName});
 }
@@ -122,20 +128,21 @@ export function to${pascalName}DetailResponse(
   id: string;
 }
 
+// 실제 접근 정책을 정의하고 허용·거절 테스트를 추가한 뒤 권한을 엽니다.
 export function canRead${pascalName}(_actor: ${pascalName}PermissionActor) {
-  return true;
+  return false;
 }
 
 export function canCreate${pascalName}(_actor: ${pascalName}PermissionActor) {
-  return true;
+  return false;
 }
 
 export function canUpdate${pascalName}(_actor: ${pascalName}PermissionActor) {
-  return true;
+  return false;
 }
 
 export function canDelete${pascalName}(_actor: ${pascalName}PermissionActor) {
-  return true;
+  return false;
 }
 `,
     },
@@ -150,11 +157,20 @@ import { find${pascalName}ByIdRepository } from "@repo/database/${kebabName}";
 import type { ${pascalName}DetailResponse } from "./${kebabName}.dto";
 import { ${constantName}_ERROR_CODE } from "./${kebabName}.error";
 import { to${pascalName}DetailResponse } from "./${kebabName}.mapper";
+import { canRead${pascalName}, type ${pascalName}PermissionActor } from "./${kebabName}.permission";
 
 export async function get${pascalName}ByIdService(
   ${camelName}Id: string,
+  actor: ${pascalName}PermissionActor,
 ): Promise<Result<${pascalName}DetailResponse, AppError>> {
   try {
+    if (!canRead${pascalName}(actor)) {
+      return failure({
+        code: ${constantName}_ERROR_CODE.FORBIDDEN,
+        message: "조회 권한이 없습니다.",
+      });
+    }
+
     const ${camelName} = await find${pascalName}ByIdRepository(${camelName}Id);
 
     if (!${camelName}) {
@@ -275,25 +291,21 @@ describe("${pascalName} schema", () => {
     },
     {
       path: join(domainTestDir, `${kebabName}.mapper.test.ts`),
-      content: `import type { ${pascalName} } from "@prisma/client";
-import { describe, expect, it } from "vitest";
+      content: `import { describe, expect, it } from "vitest";
 
 import {
   to${pascalName}DetailResponse,
   to${pascalName}Response,
 } from "../${kebabName}.mapper";
 
-function build${pascalName}Fixture(
-  overrides: Partial<${pascalName}> = {},
-): ${pascalName} {
+function build${pascalName}Fixture() {
   const now = new Date("2026-01-01T00:00:00.000Z");
 
   return {
     id: "00000000-0000-4000-8000-000000000000",
     createdAt: now,
     updatedAt: now,
-    ...overrides,
-  } as ${pascalName};
+  };
 }
 
 describe("${pascalName} mapper", () => {
@@ -340,20 +352,11 @@ describe("${pascalName} permission", () => {
     id: "actor-id",
   };
 
-  it("읽기 권한을 확인한다", () => {
-    expect(canRead${pascalName}(actor)).toBe(true);
-  });
-
-  it("생성 권한을 확인한다", () => {
-    expect(canCreate${pascalName}(actor)).toBe(true);
-  });
-
-  it("수정 권한을 확인한다", () => {
-    expect(canUpdate${pascalName}(actor)).toBe(true);
-  });
-
-  it("삭제 권한을 확인한다", () => {
-    expect(canDelete${pascalName}(actor)).toBe(true);
+  it("권한 정책을 정하기 전에는 모든 동작을 거절한다", () => {
+    expect(canRead${pascalName}(actor)).toBe(false);
+    expect(canCreate${pascalName}(actor)).toBe(false);
+    expect(canUpdate${pascalName}(actor)).toBe(false);
+    expect(canDelete${pascalName}(actor)).toBe(false);
   });
 });
 `,
@@ -371,7 +374,12 @@ import { logger } from "@repo/core/logger";
 import { find${pascalName}ByIdRepository } from "@repo/database/${kebabName}";
 
 import { ${constantName}_ERROR_CODE } from "../${kebabName}.error";
+import { canRead${pascalName} } from "../${kebabName}.permission";
 import { get${pascalName}ByIdService } from "../${kebabName}.service";
+
+vi.mock("../${kebabName}.permission", () => ({
+  canRead${pascalName}: vi.fn(),
+}));
 
 vi.mock("@repo/database/${kebabName}", () => ({
   find${pascalName}ByIdRepository: vi.fn(),
@@ -405,8 +413,20 @@ function build${pascalName}Fixture(
 }
 
 describe("${pascalName} service", () => {
+  const actor = { id: "actor-id" };
+
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(canRead${pascalName}).mockReturnValue(true);
+  });
+
+  it("읽을 권한이 없으면 저장소를 호출하지 않는다", async () => {
+    vi.mocked(canRead${pascalName}).mockReturnValueOnce(false);
+
+    const result = await get${pascalName}ByIdService("denied", actor);
+    expect(canRead${pascalName}).toHaveBeenCalledWith(actor);
+    expect(mockFind${pascalName}ByIdRepository).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ ok: false, error: { code: ${constantName}_ERROR_CODE.FORBIDDEN } });
   });
 
   it("${pascalName}을 조회하고 DetailResponse를 반환한다", async () => {
@@ -414,7 +434,7 @@ describe("${pascalName} service", () => {
 
     mockFind${pascalName}ByIdRepository.mockResolvedValueOnce(${camelName});
 
-    const result = await get${pascalName}ByIdService(${camelName}.id);
+    const result = await get${pascalName}ByIdService(${camelName}.id, actor);
 
     expect(result.ok).toBe(true);
 
@@ -434,6 +454,7 @@ describe("${pascalName} service", () => {
 
     const result = await get${pascalName}ByIdService(
       "00000000-0000-4000-8000-000000000000",
+      actor,
     );
 
     expect(result.ok).toBe(false);
@@ -455,7 +476,7 @@ describe("${pascalName} service", () => {
 
     mockFind${pascalName}ByIdRepository.mockRejectedValueOnce(repositoryError);
 
-    const result = await get${pascalName}ByIdService(${camelName}Id);
+    const result = await get${pascalName}ByIdService(${camelName}Id, actor);
 
     expect(result.ok).toBe(false);
 
@@ -565,7 +586,6 @@ import { beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 
 import { prisma } from "../client";
 import { mapPrismaError } from "../errors";
-
 import {
   create${pascalName}Repository,
   delete${pascalName}Repository,
@@ -747,20 +767,20 @@ describe("${pascalName} repository integration", () => {
   }
 
   await addPackageExport({
-    packageJsonPath: join(process.cwd(), "../../packages/domain/package.json"),
+    packageJsonPath: join(root, "packages/domain/package.json"),
     exportPath: `./${kebabName}/client`,
     targetPath: `./src/${kebabName}/client.ts`,
   });
 
   await addPackageExport({
-    packageJsonPath: join(process.cwd(), "../../packages/domain/package.json"),
+    packageJsonPath: join(root, "packages/domain/package.json"),
     exportPath: `./${kebabName}/server`,
     targetPath: `./src/${kebabName}/server.ts`,
   });
 
   if (repository) {
     await addPackageExport({
-      packageJsonPath: join(process.cwd(), "../../packages/database/package.json"),
+      packageJsonPath: join(root, "packages/database/package.json"),
       exportPath: `./${kebabName}`,
       targetPath: `./src/${kebabName}/index.ts`,
     });

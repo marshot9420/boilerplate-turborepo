@@ -14,19 +14,19 @@ Usage:
   pnpm generate <type> <name> [options]
 
 Examples:
-  pnpm generate domain content
-  pnpm generate domain content --repository
+  pnpm generate domain order
+  pnpm generate domain order --repository
 
-  pnpm generate component empty-state --target all --category feedback
-  pnpm generate component phone-input --target web --category inputs
-  pnpm generate component field --target admin --category form
+  pnpm generate component order-panel --target all --category display
+  pnpm generate component tracking-number --target web --category inputs
+  pnpm generate component order-field --target admin --category form
 
   pnpm generate entity order-status-badge --app admin --domain order
   pnpm generate entity product-card --app web --domain product
 
   pnpm generate feature update-profile --app web --domain user --ui update-profile-form
   pnpm generate feature register-order --app web --domain order --ui register-order-dialog
-  pnpm generate feature logout --app admin --domain auth --ui logout-button
+  pnpm generate feature approve-order --app admin --domain order --ui approve-order-button
 
   pnpm generate view order-list-view --app admin --domain order
   pnpm generate view order-detail-view --app admin --domain order
@@ -44,7 +44,12 @@ Available generators:
 async function main() {
   const [, , type, name, ...args] = process.argv;
 
-  if (!type || !name) {
+  if (!type || type === "--help" || type === "-h") {
+    printHelp();
+    return;
+  }
+
+  if (!name || name.startsWith("-")) {
     printHelp();
     process.exitCode = 1;
     return;
@@ -58,6 +63,10 @@ async function main() {
   }
 
   if (type === "domain") {
+    if (args.some((arg) => arg !== "--repository")) {
+      throw new Error("[domain] only --repository is supported.");
+    }
+
     await generateDomain({
       name,
       repository: args.includes("--repository"),

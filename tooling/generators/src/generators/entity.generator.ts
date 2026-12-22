@@ -1,6 +1,6 @@
-import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { exposeComponent } from "../utils/barrel";
 import { writeFileSafe } from "../utils/file";
 import { logger } from "../utils/logger";
 import { toKebabCase, toPascalCase } from "../utils/string";
@@ -115,146 +115,6 @@ function parseOptions(params: GenerateEntityParams): EntityGeneratorOptions {
     domain,
     name: entityName,
   };
-}
-
-async function exists(filePath: string): Promise<boolean> {
-  try {
-    await access(filePath);
-
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function readTextFileOrEmpty(filePath: string): Promise<string> {
-  try {
-    return await readFile(filePath, "utf8");
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return "";
-    }
-
-    throw error;
-  }
-}
-
-function extractRuntimeExportNames(content: string): string[] {
-  const exportNames = new Set<string>();
-
-  const pattern = /export\s*\{([\s\S]*?)\}\s*from\s*["'][^"']+["'];?/g;
-
-  for (const match of content.matchAll(pattern)) {
-    const rawSpecifiers = match[1];
-
-    if (!rawSpecifiers) {
-      continue;
-    }
-
-    for (const rawSpecifier of rawSpecifiers.split(",")) {
-      const specifier = rawSpecifier.trim();
-
-      if (!specifier || specifier.startsWith("type ")) {
-        continue;
-      }
-
-      const aliasParts = specifier.split(/\s+as\s+/);
-      const exportName = aliasParts.at(-1)?.trim();
-
-      if (exportName) {
-        exportNames.add(exportName);
-      }
-    }
-  }
-
-  return [...exportNames].sort((a, b) => a.localeCompare(b));
-}
-
-function createNamedExportStatement(exportNames: string[], modulePath: string): string {
-  return `export { ${exportNames.join(", ")} } from "${modulePath}";`;
-}
-
-async function syncEntityUiIndex(uiDirectory: string): Promise<void> {
-  const entries = await readdir(uiDirectory, {
-    withFileTypes: true,
-  });
-
-  const componentDirectories = entries
-    .filter((entry) => entry.isDirectory())
-    .sort((a, b) => a.name.localeCompare(b.name));
-
-  const lines: string[] = [];
-
-  for (const componentDirectory of componentDirectories) {
-    const componentIndexPath = path.join(uiDirectory, componentDirectory.name, "index.ts");
-
-    if (!(await exists(componentIndexPath))) {
-      continue;
-    }
-
-    const componentIndexContent = await readFile(componentIndexPath, "utf8");
-
-    const exportNames = extractRuntimeExportNames(componentIndexContent);
-
-    if (exportNames.length === 0) {
-      continue;
-    }
-
-    lines.push(createNamedExportStatement(exportNames, `./${componentDirectory.name}`));
-  }
-
-  const uiIndexPath = path.join(uiDirectory, "index.ts");
-
-  await writeFile(uiIndexPath, `${lines.join("\n")}\n`);
-
-  logger.info("entity.ui_export.updated", {
-    path: uiIndexPath,
-  });
-}
-
-async function syncEntityDomainIndex(params: {
-  domainIndexPath: string;
-  uiIndexPath: string;
-}): Promise<void> {
-  const { domainIndexPath, uiIndexPath } = params;
-
-  const uiIndexContent = await readFile(uiIndexPath, "utf8");
-
-  const exportNames = extractRuntimeExportNames(uiIndexContent);
-
-  if (exportNames.length === 0) {
-    return;
-  }
-
-  const exportStatement = createNamedExportStatement(exportNames, "./ui");
-
-  const existingContent = await readTextFileOrEmpty(domainIndexPath);
-
-  const uiExportPattern = /export\s+(?:\*\s+|\{[\s\S]*?\}\s+)from\s*["']\.\/ui["'];?/g;
-
-  let replaced = false;
-
-  const nextContent = existingContent.replace(uiExportPattern, () => {
-    if (replaced) {
-      return "";
-    }
-
-    replaced = true;
-
-    return exportStatement;
-  });
-
-  const normalizedContent = replaced
-    ? nextContent
-    : [existingContent.trimEnd(), exportStatement].filter(Boolean).join("\n\n");
-
-  const finalContent = normalizedContent.replace(/\n{3,}/g, "\n\n").trim();
-
-  await writeFile(domainIndexPath, `${finalContent}\n`);
-
-  logger.info("entity.domain_export.updated", {
-    path: domainIndexPath,
-  });
 }
 
 function createComponentTemplate(params: { componentName: string }): string {
@@ -417,12 +277,8 @@ export async function generateEntity(params: GenerateEntityParams): Promise<void
     }),
   });
 
-  await syncEntityUiIndex(uiDirectory);
-
-  await syncEntityDomainIndex({
-    domainIndexPath: path.join(domainDirectory, "index.ts"),
-    uiIndexPath: path.join(uiDirectory, "index.ts"),
-  });
+  await exposeComponent(uiDirectory, options.name, componentName);
+  await exposeComponent(domainDirectory, "ui", componentName);
 
   logger.info("entity.created", {
     app: options.app,
