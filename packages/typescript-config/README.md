@@ -1,64 +1,9 @@
 # @repo/typescript-config
 
-공통 TypeScript 설정 패키지입니다.
+워크스페이스의 `tsconfig.json`에서 `extends`로 가져옵니다. 예를 들어 [Web](../../apps/web/tsconfig.json)은 `@repo/typescript-config/nextjs.json`을 사용합니다.
 
-## Config 종류
+- `base.json`에 공통 strict 옵션을 둡니다.
+- Next.js는 `nextjs.json`, React 라이브러리는 `react-library.json`, Node 코드는 `node-library.json`을 사용합니다.
+- 테스트용 설정은 [test.json](test.json)을 확인합니다. 별칭·입력 경로 등 로컬 파일 구조에 의존하는 값은 소비하는 쪽에서 정합니다.
 
-### base.json
-
-모든 TypeScript 설정의 기반.
-
-포함 내용:
-
-- strict
-- NodeNext
-- ES2022
-- noUncheckedIndexedAccess
-- resolveJsonModule
-
----
-
-### nextjs.json
-
-Next.js 앱 전용 설정.
-
-적용 대상:
-
-- apps/web
-- apps/admin
-
-특징:
-
-- moduleResolution: Bundler
-- jsx: preserve
-- next plugin
-- noEmit
-
----
-
-### react-library.json
-
-React 라이브러리 패키지용 설정.
-
-적용 대상:
-
-- packages/design-system
-
----
-
-### node-library.json
-
-Node.js 기반 패키지 설정.
-
-적용 대상:
-
-- packages/core
-- packages/domain
-- packages/database
-- packages/env
-
----
-
-### test.json
-
-Vitest/JSDOM 테스트 환경 설정.
+공통 설정을 변경하면 `pnpm check-types`로 영향을 확인합니다.
