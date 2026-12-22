@@ -16,6 +16,8 @@
     "check:boundaries": "pnpm --filter @repo/scripts check:boundaries",
     "check": "pnpm lint && pnpm check:boundaries && pnpm check-types && pnpm format:check",
     "security:audit": "node tooling/scripts/src/audit-dependencies.ts",
+    "release:package": "python3 -B tooling/scripts/release/pack.py",
+    "release:test": "python3 -B -m unittest discover -s tooling/scripts/release",
     "test": "turbo run test",
     "test:watch": "turbo run test:watch --cache=false",
     "test:coverage": "turbo run test:coverage",

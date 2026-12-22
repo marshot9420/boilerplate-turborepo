@@ -1,0 +1,68 @@
+name: Buyer archive rehearsal
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Reviewed product version
+        required: true
+        type: string
+      candidate:
+        description: Use approved terms on protected main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+cache-mode: none
+
+jobs:
+  rehearsal:
+    if: ${{ !inputs.candidate || (github.ref == 'refs/heads/main' && github.ref_protected) }}
+    environment: ${{ inputs.candidate && 'release-rehearsal' || 'rehearsal-preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local_test_only
+          POSTGRES_DB: kit_migrations
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kit_migrations"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          run_install: false
+      - name: Prepare approved terms
+        if: inputs.candidate
+        env:
+          TERMS: ${{ secrets.APPROVED_TERMS }}
+        run: |
+          test -n "$TERMS"
+          mkdir -p dist/release-input
+          printf '%s' "$TERMS" > dist/release-input/terms.json
+      - name: Package only committed files
+        env:
+          VERSION: ${{ inputs.version }}
+          KIND: ${{ inputs.candidate && 'candidate' || 'preview' }}
+        run: |
+          pnpm release:package --commit "$GITHUB_SHA" --version "$VERSION" "--$KIND"
+          mkdir "$RUNNER_TEMP/checkout"
+          bash tooling/scripts/release/rehearse.sh dist/release/"$KIND"/*.zip "$RUNNER_TEMP/checkout/kit" 5432
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: linux-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/checkout/linux.json
+          if-no-files-found: error

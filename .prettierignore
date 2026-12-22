@@ -24,5 +24,7 @@ storybook-static
 !.env.e2e.example
 
 pnpm-lock.yaml
+RELEASE_MANIFEST.json
+third-party
 
 .github/ISSUE_TEMPLATE/*.md

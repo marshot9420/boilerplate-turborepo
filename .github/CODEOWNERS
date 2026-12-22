@@ -7,3 +7,8 @@
 /packages/database/prisma*/ @marshot9420
 /packages/database/prisma*.ts @marshot9420
 /packages/database/deploy.mjs @marshot9420
+/tooling/scripts/release/ @marshot9420
+/tooling/scripts/config/release-*.json @marshot9420
+/LICENSE @marshot9420
+/THIRD_PARTY_NOTICES.md @marshot9420
+/third-party/ @marshot9420

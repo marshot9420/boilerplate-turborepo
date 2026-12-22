@@ -107,7 +107,9 @@ jobs:
         run: ruby .github/scripts/stage-audit-input.test.rb
 
       - name: Release gate regression tests
-        run: node --test .github/scripts/*.test.mjs
+        run: |
+          node --test .github/scripts/*.test.mjs
+          pnpm release:test
 
   build:
     name: Build

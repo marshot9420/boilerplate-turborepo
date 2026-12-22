@@ -1,5 +1,9 @@
 # @repo/scripts
 
+## ZIP 검증
+
+원본 체크아웃에서 Python 3.9 이상으로 `pnpm release:test`를 실행합니다. `pnpm release:package --preview --commit "$(git rev-parse HEAD)" --version 1.0.0`은 [분류 정책](config/release-files.json)의 Git Blob으로 설치 검증용 ZIP을 생성합니다. `--verify 파일명.zip`으로 외부 체크섬, 매니페스트, 고지 및 문서 링크를 검사합니다. 이 명령은 새 프로젝트 초기화 이전의 원본 판매자용입니다.
+
 저장소 루트에서 실행하는 유지보수 도구입니다.
 
 | 작업 | 구현 | 사용 기준 |
