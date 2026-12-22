@@ -3,6 +3,24 @@ import { describe, expect, it } from "vitest";
 import { serverEnv, serverEnvSchema } from "@repo/env/server";
 
 describe("OAuth 환경 설정", () => {
+  it("배포 환경에서 생략한 두 키는 제공자를 비활성화한다", () => {
+    const result = serverEnvSchema.parse({
+      ...serverEnv,
+      GOOGLE_CLIENT_ID: undefined,
+      GOOGLE_CLIENT_SECRET: undefined,
+    });
+    expect(result.GOOGLE_CLIENT_ID).toBe("");
+    expect(result.GOOGLE_CLIENT_SECRET).toBe("");
+    expect(result).not.toHaveProperty("DIRECT_URL");
+    expect(
+      serverEnvSchema.safeParse({
+        ...result,
+        GOOGLE_CLIENT_ID: undefined,
+        GOOGLE_CLIENT_SECRET: "fixture",
+      }).success,
+    ).toBe(false);
+  });
+
   it("빈 값 두 개로 제공자를 끄고 다른 제공자만 설정할 수 있다", () => {
     const result = serverEnvSchema.safeParse({
       ...serverEnv,

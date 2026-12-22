@@ -30,14 +30,14 @@ export const serverEnvSchema = sharedEnvSchema
       .int()
       .positive("AUTH_SESSION_MAX_AGE_SECONDS must be a positive integer"),
 
-    GOOGLE_CLIENT_ID: z.string().trim(),
-    GOOGLE_CLIENT_SECRET: z.string().trim(),
+    GOOGLE_CLIENT_ID: z.string().trim().default(""),
+    GOOGLE_CLIENT_SECRET: z.string().trim().default(""),
 
-    NAVER_CLIENT_ID: z.string().trim(),
-    NAVER_CLIENT_SECRET: z.string().trim(),
+    NAVER_CLIENT_ID: z.string().trim().default(""),
+    NAVER_CLIENT_SECRET: z.string().trim().default(""),
 
-    KAKAO_CLIENT_ID: z.string().trim(),
-    KAKAO_CLIENT_SECRET: z.string().trim(),
+    KAKAO_CLIENT_ID: z.string().trim().default(""),
+    KAKAO_CLIENT_SECRET: z.string().trim().default(""),
 
     MAIL_PROVIDER: mailProviderSchema,
     MAIL_FROM: optionalNonEmptyString,
