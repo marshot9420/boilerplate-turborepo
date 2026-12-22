@@ -13,6 +13,7 @@ const navigationItems = [
     label: "콘텐츠",
     href: URLS.CLIENT.CONTENTS,
   },
+  { label: "1:1 문의", href: URLS.CLIENT.INQUIRIES },
 ] as const;
 
 export interface HeaderViewProps {

@@ -5,6 +5,9 @@ test.describe("Web 페이지 인증", () => {
 
   for (const pagePath of [
     "/contents/create",
+    "/inquiries",
+    "/inquiries/create",
+    "/inquiries/00000000-0000-4000-8000-000000000000",
     "/contents/00000000-0000-4000-8000-000000000000/edit",
     "/me",
     "/me/edit",
