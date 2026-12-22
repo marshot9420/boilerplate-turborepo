@@ -13,11 +13,13 @@ export async function getDashboardService(
   }
 
   try {
-    const { activeUsers, published, hidden, recent } = await findDashboardRepository();
+    const { activeUsers, published, hidden, pendingInquiries, recent } =
+      await findDashboardRepository();
     return success({
       activeUsers,
       published,
       hidden,
+      pendingInquiries,
       recent: recent.map(({ id, title, status, updatedAt }) => ({
         id,
         title,

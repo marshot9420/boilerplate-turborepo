@@ -5,7 +5,11 @@ import DashboardView from "./dashboard-view";
 
 describe("DashboardView", () => {
   it("집계 링크는 해당 목록의 필터와 일치한다", () => {
-    render(<DashboardView data={{ activeUsers: 3, published: 0, hidden: 0, recent: [] }} />);
+    render(
+      <DashboardView
+        data={{ activeUsers: 3, published: 0, hidden: 0, pendingInquiries: 2, recent: [] }}
+      />,
+    );
 
     expect(screen.getByRole("link", { name: /활성 회원 3/ })).toHaveAttribute(
       "href",
@@ -18,6 +22,10 @@ describe("DashboardView", () => {
     expect(screen.getByRole("link", { name: /숨김 글 0/ })).toHaveAttribute(
       "href",
       "/contents?status=HIDDEN",
+    );
+    expect(screen.getByRole("link", { name: /답변 대기 2/ })).toHaveAttribute(
+      "href",
+      "/inquiries?filter=pending",
     );
     expect(screen.getByText("공개하거나 숨긴 글이 없습니다.")).toBeVisible();
   });

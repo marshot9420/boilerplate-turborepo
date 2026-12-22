@@ -29,7 +29,7 @@ describe("getDashboardService", () => {
 
   it("현황과 최근 수정 시각을 직렬화한다", async () => {
     const updatedAt = "2026-01-05T12:00:00.000Z";
-    const counts = { activeUsers: 18, published: 8, hidden: 1 };
+    const counts = { activeUsers: 18, published: 8, hidden: 1, pendingInquiries: 3 };
     const item = { id: "note", title: "첫 글", status: "HIDDEN" } as const;
     findDashboard.mockResolvedValue({
       ...counts,

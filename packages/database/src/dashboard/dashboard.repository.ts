@@ -4,11 +4,12 @@ import { mapPrismaError } from "../errors";
 export async function findDashboardRepository() {
   try {
     // 상태 변경 중에도 집계와 목록이 같은 시점의 데이터를 읽는다.
-    const [activeUsers, published, hidden, recent] = await prisma.$transaction(
+    const [activeUsers, published, hidden, pendingInquiries, recent] = await prisma.$transaction(
       [
         prisma.user.count({ where: { status: "ACTIVE", deletedAt: null } }),
         prisma.content.count({ where: { status: "PUBLISHED" } }),
         prisma.content.count({ where: { status: "HIDDEN" } }),
+        prisma.inquiry.count({ where: { answeredAt: null } }),
         prisma.content.findMany({
           where: { status: { not: "DELETED" } },
           orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
@@ -19,7 +20,7 @@ export async function findDashboardRepository() {
       { isolationLevel: "RepeatableRead" },
     );
 
-    return { activeUsers, published, hidden, recent };
+    return { activeUsers, published, hidden, pendingInquiries, recent };
   } catch (error) {
     throw mapPrismaError(error);
   }

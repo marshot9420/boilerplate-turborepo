@@ -3,6 +3,8 @@ export const URLS = {
     HOME: "/",
     LOGIN: "/login",
     CONTENTS: "/contents",
+    INQUIRIES: "/inquiries",
+    INQUIRY_DETAIL: (id: string) => `/inquiries/${id}`,
     USERS: "/users",
   },
 

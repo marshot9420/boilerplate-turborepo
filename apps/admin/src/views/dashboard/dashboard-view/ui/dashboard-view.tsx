@@ -42,6 +42,12 @@ export default function DashboardView({ data }: DashboardViewProps) {
       unit: "개",
       href: `${URLS.CLIENT.CONTENTS}?status=HIDDEN`,
     },
+    {
+      label: "답변 대기",
+      value: data.pendingInquiries,
+      unit: "건",
+      href: URLS.CLIENT.INQUIRIES + "?filter=pending",
+    },
   ];
 
   return (
@@ -51,13 +57,9 @@ export default function DashboardView({ data }: DashboardViewProps) {
         <h2 id="stats" className="sr-only">
           운영 현황
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
           {stats.map(({ label, value, unit, href }) => (
-            <Link
-              key={label}
-              href={href}
-              className="group rounded-lg first:col-span-2 sm:first:col-span-1"
-            >
+            <Link key={label} href={href} className="group rounded-lg">
               <StatCard className="group-hover:border-primary motion-safe:transition-colors">
                 <div className="flex items-center justify-between gap-1">
                   <StatCardTitle className="text-sm tracking-normal">{label}</StatCardTitle>
@@ -65,7 +67,7 @@ export default function DashboardView({ data }: DashboardViewProps) {
                     ↗
                   </span>
                 </div>
-                <StatCardValue className="text-3xl font-bold tabular-nums">
+                <StatCardValue className="text-2xl font-bold wrap-anywhere tabular-nums sm:text-3xl">
                   {value.toLocaleString("ko-KR")}
                   <span className="ml-1 text-sm font-medium">{unit}</span>
                 </StatCardValue>
