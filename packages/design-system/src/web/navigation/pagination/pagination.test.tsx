@@ -55,6 +55,19 @@ describe("Web Pagination", () => {
     expect(currentPageButton).toHaveAttribute("data-active", "true");
   });
 
+  it("현재 페이지가 마지막 페이지를 초과하면 이전 링크로 마지막 페이지에 복귀한다", () => {
+    render(
+      <Pagination
+        meta={createMeta({ page: 99, totalPages: 8 })}
+        getHref={(page) => "?page=" + page}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "이전 페이지로 이동" })).toHaveAttribute(
+      "href",
+      "?page=8",
+    );
+  });
+
   it("첫 페이지에서는 이전 버튼이 disabled이다", () => {
     render(
       <Pagination

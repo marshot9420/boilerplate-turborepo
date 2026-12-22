@@ -99,7 +99,8 @@ const BasePagination = forwardRef<HTMLElement, PaginationProps>(
       totalPages: meta.totalPages,
       siblingCount,
     });
-    const previousPage = Math.max(meta.page - 1, FIRST_PAGE);
+    const lastPage = Math.max(meta.totalPages, FIRST_PAGE);
+    const previousPage = Math.min(lastPage, Math.max(meta.page - 1, FIRST_PAGE));
     const nextPage = Math.min(meta.page + 1, meta.totalPages);
     const isPreviousDisabled = disabled || !meta.hasPreviousPage || meta.page <= FIRST_PAGE;
     const isNextDisabled = disabled || !meta.hasNextPage || meta.page >= meta.totalPages;
@@ -127,14 +128,19 @@ const BasePagination = forwardRef<HTMLElement, PaginationProps>(
           {items.map((item, index) => {
             if (item === "ellipsis") {
               return (
-                <BasePaginationItem key={`ellipsis-${index}`}>
+                <BasePaginationItem key={`ellipsis-${index}`} className="hidden sm:block">
                   <BasePaginationEllipsis />
                 </BasePaginationItem>
               );
             }
             const active = item === meta.page;
+            const compact = meta.totalPages > 3;
+            const visibleOnMobile = item === Math.min(meta.page, lastPage);
             return (
-              <BasePaginationItem key={item}>
+              <BasePaginationItem
+                key={item}
+                className={compact && !visibleOnMobile ? "hidden sm:block" : undefined}
+              >
                 <PaginationControl
                   page={item}
                   active={active}
@@ -144,6 +150,11 @@ const BasePagination = forwardRef<HTMLElement, PaginationProps>(
                   aria-label={`${item} 페이지로 이동`}
                 >
                   {renderPageLabel ? renderPageLabel(item) : item}
+                  {compact && visibleOnMobile && !renderPageLabel ? (
+                    <span aria-hidden="true" className="ml-1 sm:hidden">
+                      / {meta.totalPages}
+                    </span>
+                  ) : null}
                 </PaginationControl>
               </BasePaginationItem>
             );
@@ -173,7 +184,11 @@ export type PaginationListProps = HTMLAttributes<HTMLUListElement>;
 const BasePaginationList = forwardRef<HTMLUListElement, PaginationListProps>(
   ({ className, ...props }, ref) => {
     return (
-      <ul ref={ref} className={cn("flex flex-row items-center gap-1", className)} {...props} />
+      <ul
+        ref={ref}
+        className={cn("flex flex-wrap items-center justify-center gap-1", className)}
+        {...props}
+      />
     );
   },
 );
@@ -201,7 +216,7 @@ const BasePaginationLink = forwardRef<HTMLAnchorElement, PaginationLinkProps>(
       <a
         ref={ref}
         className={cn(
-          "inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-transparent px-3 text-sm transition-colors",
+          "inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-transparent px-3 text-sm whitespace-nowrap transition-colors sm:h-9 sm:min-w-9",
           "hover:bg-muted hover:text-foreground",
           "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
           active && "border-border bg-surface text-foreground",
@@ -232,7 +247,7 @@ const BasePaginationButton = forwardRef<HTMLButtonElement, PaginationButtonProps
         ref={ref}
         type={type ?? "button"}
         className={cn(
-          "inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-transparent px-3 text-sm transition-colors",
+          "inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-transparent px-3 text-sm whitespace-nowrap transition-colors sm:h-9 sm:min-w-9",
           "hover:bg-muted hover:text-foreground",
           "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
           "disabled:pointer-events-none disabled:opacity-50",
