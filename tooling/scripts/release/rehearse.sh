@@ -46,6 +46,7 @@ pnpm build --force
 node tooling/scripts/release/smoke.mjs
 pnpm exec playwright install chromium
 pnpm test:e2e
+pnpm demo:check
 python3 - "$archive" <<'PY'
 from pathlib import Path
 from hashlib import sha256
