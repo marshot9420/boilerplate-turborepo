@@ -1,4 +1,4 @@
-import { readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { stdin as input, stdout as output } from "node:process";
 import { createInterface } from "node:readline/promises";
@@ -11,11 +11,13 @@ import {
   readCurrentProjectName,
   readCurrentScopeName,
   replaceProjectText,
+  replaceScopeReferences,
   toScope,
   toSnakeProjectName,
   validateProjectName,
   validateScopeName,
 } from "./project-setup.ts";
+import { prepareLocalEnv } from "./setup-env.ts";
 
 const LEGACY_SESSION_COOKIE_NAME = "boilerplate_session";
 
@@ -278,71 +280,10 @@ function replaceProjectValues(params: {
 
   const sessionCookieName = toSessionCookieName(projectName);
 
-  return content
-    .replaceAll(toScope(fromScopeName), toScope(toScopeName))
+  return replaceScopeReferences(content, fromScopeName, toScopeName)
     .replaceAll(fromProjectName, projectName)
     .replaceAll(fromSnakeProjectName, snakeProjectName)
     .replaceAll(LEGACY_SESSION_COOKIE_NAME, sessionCookieName);
-}
-
-async function ensureLocalEnvFiles(params: {
-  rootPath: string;
-  fromProjectName: string;
-  projectName: string;
-  fromScopeName: string;
-  toScopeName: string;
-  dryRun: boolean;
-}): Promise<string[]> {
-  const { rootPath, fromProjectName, projectName, fromScopeName, toScopeName, dryRun } = params;
-
-  const envFilePairs = [
-    {
-      source: ".env.example",
-      target: ".env.local",
-    },
-    {
-      source: ".env.test.example",
-      target: ".env.test.local",
-    },
-    {
-      source: ".env.e2e.example",
-      target: ".env.e2e.local",
-    },
-  ];
-
-  const createdFiles: string[] = [];
-
-  for (const pair of envFilePairs) {
-    const sourcePath = path.join(rootPath, pair.source);
-
-    const targetPath = path.join(rootPath, pair.target);
-
-    if (!(await exists(sourcePath))) {
-      continue;
-    }
-
-    if (await exists(targetPath)) {
-      continue;
-    }
-
-    const sourceContent = await readFile(sourcePath, "utf8");
-
-    const nextContent = replaceProjectValues({
-      content: sourceContent,
-      fromProjectName,
-      projectName,
-      fromScopeName,
-      toScopeName,
-    });
-
-    if (!dryRun) {
-      await writeFile(targetPath, nextContent);
-    }
-
-    createdFiles.push(pair.target);
-  }
-
-  return createdFiles;
 }
 
 async function cleanupGeneratedDirectories(params: {
@@ -378,11 +319,15 @@ async function cleanupGeneratedDirectories(params: {
         continue;
       }
 
-      if (entry.name === ".git") {
+      if (directoryPath !== rootPath || !["apps", "packages", "tooling"].includes(entry.name))
         continue;
+      // Only a workspace root can own disposable output. A nested src/out or
+      // src/coverage directory may contain application code.
+      for (const child of await readdir(entryPath, { withFileTypes: true })) {
+        if (!child.isDirectory() || child.name === "node_modules") continue;
+        const workspace = path.join(entryPath, child.name);
+        if (await exists(path.join(workspace, "package.json"))) await cleanup(workspace);
       }
-
-      await cleanup(entryPath);
     }
   }
 
@@ -468,14 +413,7 @@ async function initProject(options: InitProjectOptions): Promise<InitProjectResu
       }),
   });
 
-  const createdFiles = await ensureLocalEnvFiles({
-    rootPath,
-    fromProjectName,
-    projectName,
-    fromScopeName,
-    toScopeName,
-    dryRun,
-  });
+  const createdFiles = await prepareLocalEnv(rootPath, dryRun);
 
   const removedPaths = await cleanupGeneratedDirectories({
     rootPath,
@@ -581,22 +519,25 @@ function printResult(params: {
       "Next steps:",
       "  pnpm install --no-frozen-lockfile",
       "  pnpm format",
-      "  configure .env.local",
       "  pnpm db:generate",
-      "  pnpm db:push",
-      "  pnpm db:seed",
       "  pnpm check",
+      "  pnpm test",
+      "  check .env.local and prepare a dedicated local PostgreSQL database",
+      "  pnpm db:push  # empty local database only",
+      "  pnpm db:seed  # optional sample data",
       "  pnpm dev",
       "",
-      "Optional:",
-      "  git init",
-      "  git add .",
-      '  git commit -m "chore: 프로젝트 초기화"',
+      "See docs/15_프로젝트_초기화.md",
     ].join("\n"),
   );
 }
 
 async function main() {
+  if (process.argv[2] === "--help" || process.argv[2] === "-h") {
+    printHelp();
+    return;
+  }
+
   try {
     const parsedArgs = parseArgs(process.argv.slice(2));
 

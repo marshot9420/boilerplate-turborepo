@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "init-project": "node tooling/scripts/src/init-project.ts",
+    "setup:env": "node tooling/scripts/src/setup-env.ts",
     "setup:scope": "node tooling/scripts/src/setup-scope.ts",
     "build": "turbo run build",
     "dev": "turbo run dev",
