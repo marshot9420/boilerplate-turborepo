@@ -17,7 +17,6 @@ const mailProviderSchema = z.preprocess(
 export const serverEnvSchema = sharedEnvSchema
   .extend({
     DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-    DIRECT_URL: z.string().min(1, "DIRECT_URL is required"),
 
     E2E_AUTH_SECRET: z
       .string()
@@ -84,7 +83,6 @@ export const serverEnv = serverEnvSchema.parse({
   NODE_ENV: process.env.NODE_ENV,
 
   DATABASE_URL: process.env.DATABASE_URL,
-  DIRECT_URL: process.env.DIRECT_URL,
 
   E2E_AUTH_SECRET: process.env.E2E_AUTH_SECRET,
 
