@@ -15,7 +15,7 @@ FIELDS = {
 }
 REVIEWS = {"rightsReviewed", "noticesReviewed", "termsApproved"}
 MANUAL = ("google", "naver", "kakao", "kakaoOptionalConsent", "cancellationAndState",
-          "emailConflict", "session", "roles", "crud", "redeployment", "consoleMail", "logs")
+          "emailConflict", "session", "roles", "crud", "privateInquiries", "redeployment", "consoleMail", "logs")
 
 
 def terms_document(terms):
