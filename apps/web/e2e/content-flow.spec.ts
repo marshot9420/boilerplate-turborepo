@@ -8,8 +8,12 @@ test.describe("콘텐츠 작성자 흐름", () => {
     const updatedBody = "브라우저에서 수정하고 저장한 콘텐츠입니다.";
 
     await page.goto("/contents/create");
-    await page.getByLabel("제목", { exact: true }).fill(title);
     await page.getByLabel("본문", { exact: true }).fill(body);
+    await page.getByLabel("제목", { exact: true }).fill("   ");
+    await page.getByRole("button", { name: "콘텐츠 생성", exact: true }).click();
+    await expect(page.getByLabel("제목", { exact: true })).toBeFocused();
+    await expect(page.getByLabel("본문", { exact: true })).toHaveValue(body);
+    await page.getByLabel("제목", { exact: true }).fill(title);
     await page.getByRole("button", { name: "콘텐츠 생성", exact: true }).click();
 
     await expect(page).toHaveURL(/\/contents\/[0-9a-f-]+$/);
@@ -23,6 +27,10 @@ test.describe("콘텐츠 작성자 흐름", () => {
     await expect(page.getByLabel("제목", { exact: true })).toHaveValue(title);
     await expect(page.getByLabel("본문", { exact: true })).toHaveValue(body);
     await page.getByLabel("제목", { exact: true }).fill(updatedTitle);
+    await page.getByLabel("본문", { exact: true }).fill("   ");
+    await page.getByRole("button", { name: "콘텐츠 수정", exact: true }).click();
+    await expect(page.getByLabel("본문", { exact: true })).toBeFocused();
+    await expect(page.getByLabel("제목", { exact: true })).toHaveValue(updatedTitle);
     await page.getByLabel("본문", { exact: true }).fill(updatedBody);
     await expect(page.getByLabel("본문", { exact: true })).toHaveValue(updatedBody);
     await page.getByRole("button", { name: "콘텐츠 수정", exact: true }).click();
@@ -32,11 +40,15 @@ test.describe("콘텐츠 작성자 흐름", () => {
     await expect(page.getByRole("heading", { name: updatedTitle, exact: true })).toBeVisible();
     await expect(page.getByText(updatedBody, { exact: true })).toBeVisible();
 
-    page.once("dialog", async (dialog) => {
-      expect(dialog.type()).toBe("confirm");
-      await dialog.accept();
-    });
-    await page.getByRole("button", { name: "콘텐츠 삭제", exact: true }).click();
+    const remove = page.getByRole("button", { name: "콘텐츠 삭제", exact: true });
+    await remove.click();
+    const dialog = page.getByRole("alertdialog");
+    await expect(dialog.getByRole("button", { name: "취소" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(remove).toBeFocused();
+    await expect(page).toHaveURL(detailURL);
+    await remove.click();
+    await dialog.getByRole("button", { name: "삭제", exact: true }).click();
 
     await expect(page).toHaveURL(/\/contents$/);
     await expect(page.getByRole("heading", { name: "콘텐츠", exact: true })).toBeVisible();

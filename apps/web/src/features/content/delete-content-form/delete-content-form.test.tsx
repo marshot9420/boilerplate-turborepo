@@ -55,7 +55,6 @@ function createActionMock(
 describe("DeleteContentForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
   });
 
   it("삭제 버튼과 content id hidden input을 렌더링한다", () => {
@@ -131,24 +130,18 @@ describe("DeleteContentForm", () => {
     });
   });
 
-  it("confirm에서 취소하면 submit 기본 동작을 막는다", () => {
-    const confirmMock = vi.spyOn(window, "confirm").mockReturnValue(false);
-
-    render(<DeleteContentForm contentId="content-id" action={createActionMock()} />);
-
-    const form = screen
-      .getByRole("button", {
-        name: "콘텐츠 삭제",
-      })
-      .closest("form");
-
-    if (!form) {
-      throw new Error("Expected delete form.");
-    }
-
-    const submitEvent = fireEvent.submit(form);
-
-    expect(confirmMock).toHaveBeenCalledWith("정말 이 콘텐츠를 삭제하시겠습니까?");
-    expect(submitEvent).toBe(false);
+  it("확인창을 취소하면 요청하지 않고 다시 확인하면 한 번만 제출한다", async () => {
+    const action = createActionMock();
+    render(<DeleteContentForm contentId="content-id" action={action} />);
+    const trigger = screen.getByRole("button", { name: "콘텐츠 삭제" });
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveAccessibleName("콘텐츠 삭제");
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(action).not.toHaveBeenCalled();
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("button", { name: "삭제" }));
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    expect(action.mock.calls[0]?.[1].get("id")).toBe("content-id");
   });
 });

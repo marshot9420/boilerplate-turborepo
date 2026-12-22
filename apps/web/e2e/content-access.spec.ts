@@ -78,11 +78,11 @@ test.describe("콘텐츠 접근 권한", () => {
     await otherUserPage.locator('input[type="hidden"][name="id"]').evaluate((input, id) => {
       (input as HTMLInputElement).value = id;
     }, content.id);
-    otherUserPage.once("dialog", async (dialog) => {
-      expect(dialog.type()).toBe("confirm");
-      await dialog.accept();
-    });
     await otherUserPage.getByRole("button", { name: "콘텐츠 삭제", exact: true }).click();
+    await otherUserPage
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "삭제", exact: true })
+      .click();
 
     await expect(
       otherUserPage.getByRole("alert").filter({ hasText: "콘텐츠를 삭제할 권한이 없습니다." }),

@@ -57,7 +57,6 @@ const meta: Meta<typeof DeleteContentForm> = {
   args: {
     contentId: "content-id",
     action: mockDeleteContentAction,
-    confirmMessage: "",
   },
   argTypes: {
     action: {
@@ -84,9 +83,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default = {} satisfies Story;
 
-export const WithConfirm = {
+export const WithoutConfirm = {
   args: {
-    confirmMessage: "정말 이 콘텐츠를 삭제하시겠습니까?",
+    confirmMessage: "",
   },
 } satisfies Story;
 
