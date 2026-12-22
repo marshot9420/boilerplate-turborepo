@@ -58,7 +58,7 @@ export default function UpdateContentStatusForm({
   }, [router, state]);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form noValidate action={formAction} className="space-y-4">
       <input type="hidden" name="id" value={contentId} />
 
       <div className="space-y-1">

@@ -42,6 +42,7 @@ describe("Admin Textarea", () => {
 
     expect(textarea).toHaveAttribute("data-resize", "none");
     expect(textarea).toHaveClass("resize-none");
+    expect(textarea).not.toHaveClass("resize-y");
   });
 
   it("placeholder를 전달한다", () => {

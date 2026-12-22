@@ -16,7 +16,7 @@ export default function LogoutButton({
   buttonClassName,
 }: LogoutButtonProps) {
   return (
-    <form action={URLS.API.AUTH.LOGOUT} method="post" className={className}>
+    <form noValidate action={URLS.API.AUTH.LOGOUT} method="post" className={className}>
       <Button type="submit" variant="ghost" size="sm" className={buttonClassName}>
         {children}
       </Button>

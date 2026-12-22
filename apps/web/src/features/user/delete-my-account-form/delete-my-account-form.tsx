@@ -62,7 +62,7 @@ export default function DeleteMyAccountForm({ action }: DeleteMyAccountFormProps
         </Alert>
       ) : null}
 
-      <form action={formAction} className="space-y-5">
+      <form noValidate action={formAction} className="space-y-5">
         <Field>
           <FieldLabel htmlFor={confirmationId}>확인 문구</FieldLabel>
 

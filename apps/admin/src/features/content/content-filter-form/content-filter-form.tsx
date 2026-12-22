@@ -29,6 +29,7 @@ export default function ContentFilterForm({ defaultValues }: ContentFilterFormPr
 
   return (
     <form
+      noValidate
       action={URLS.CLIENT.CONTENTS}
       method="get"
       className="grid gap-3 md:grid-cols-[1fr_1fr_auto_auto]"

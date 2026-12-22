@@ -14,6 +14,7 @@ export default function LogoutButton({
 }: LogoutButtonProps) {
   return (
     <form
+      noValidate
       action={URLS.API.AUTH.LOGOUT}
       method="post"
       aria-label={formAriaLabel}

@@ -40,7 +40,7 @@ export default function UpdateMyProfileForm({ user, action, className }: UpdateM
   const id = useId();
   const router = useRouter();
 
-  const [state, formAction] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(action, null);
 
   const [name, setName] = useState(user.name ?? "");
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? "");
@@ -75,7 +75,12 @@ export default function UpdateMyProfileForm({ user, action, className }: UpdateM
 
   return (
     <Card className={className}>
-      <form action={formAction} className="flex flex-col gap-6 p-5 sm:p-6">
+      <form
+        noValidate
+        aria-busy={pending}
+        action={formAction}
+        className="flex flex-col gap-6 p-5 sm:p-6"
+      >
         {formError ? (
           <Alert tone="danger">
             <AlertTitle>프로필을 수정할 수 없습니다.</AlertTitle>
@@ -97,6 +102,7 @@ export default function UpdateMyProfileForm({ user, action, className }: UpdateM
               id={nicknameId}
               name="nickname"
               value={nickname}
+              readOnly={pending}
               minLength={USER.NICKNAME.MIN_LENGTH}
               maxLength={USER.NICKNAME.MAX_LENGTH}
               pattern={USER.NICKNAME.PATTERN.source}
@@ -130,6 +136,7 @@ export default function UpdateMyProfileForm({ user, action, className }: UpdateM
               id={nameId}
               name="name"
               value={name}
+              readOnly={pending}
               maxLength={USER.NAME.MAX_LENGTH}
               hasError={Boolean(nameError)}
               aria-describedby={
@@ -153,6 +160,7 @@ export default function UpdateMyProfileForm({ user, action, className }: UpdateM
               name="avatarUrl"
               type="url"
               value={avatarUrl}
+              readOnly={pending}
               placeholder="https://example.com/avatar.png"
               hasError={Boolean(avatarUrlError)}
               aria-describedby={
