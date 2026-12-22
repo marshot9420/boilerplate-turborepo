@@ -6,6 +6,19 @@ import { URLS } from "@/constants";
 import LoginView from "./login-view";
 
 describe("LoginView", () => {
+  it("설정된 로그인 방법만 표시하고 모두 비활성이면 안내한다", () => {
+    const { rerender } = render(<LoginView providers={["google"]} />);
+    expect(screen.getByRole("link", { name: /Google/ })).toHaveAttribute(
+      "href",
+      "/api/auth/google",
+    );
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+
+    rerender(<LoginView providers={[]} />);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByText("사용할 수 있는 로그인 방법이 없습니다.")).toBeInTheDocument();
+  });
+
   it("로그인 화면을 렌더링한다", () => {
     render(<LoginView />);
 

@@ -31,20 +31,32 @@ export const serverEnvSchema = sharedEnvSchema
       .int()
       .positive("AUTH_SESSION_MAX_AGE_SECONDS must be a positive integer"),
 
-    GOOGLE_CLIENT_ID: z.string().min(1, "GOOGLE_CLIENT_ID is required"),
-    GOOGLE_CLIENT_SECRET: z.string().min(1, "GOOGLE_CLIENT_SECRET is required"),
+    GOOGLE_CLIENT_ID: z.string().trim(),
+    GOOGLE_CLIENT_SECRET: z.string().trim(),
 
-    NAVER_CLIENT_ID: z.string().min(1, "NAVER_CLIENT_ID is required"),
-    NAVER_CLIENT_SECRET: z.string().min(1, "NAVER_CLIENT_SECRET is required"),
+    NAVER_CLIENT_ID: z.string().trim(),
+    NAVER_CLIENT_SECRET: z.string().trim(),
 
-    KAKAO_CLIENT_ID: z.string().min(1, "KAKAO_CLIENT_ID is required"),
-    KAKAO_CLIENT_SECRET: z.string().min(1, "KAKAO_CLIENT_SECRET is required"),
+    KAKAO_CLIENT_ID: z.string().trim(),
+    KAKAO_CLIENT_SECRET: z.string().trim(),
 
     MAIL_PROVIDER: mailProviderSchema,
     MAIL_FROM: optionalNonEmptyString,
     RESEND_API_KEY: optionalNonEmptyString,
   })
   .superRefine((env, context) => {
+    for (const provider of ["GOOGLE", "NAVER", "KAKAO"] as const) {
+      const id = env[`${provider}_CLIENT_ID`];
+      const secret = env[`${provider}_CLIENT_SECRET`];
+      if (Boolean(id) !== Boolean(secret)) {
+        context.addIssue({
+          code: "custom",
+          path: [`${provider}_CLIENT_${id ? "SECRET" : "ID"}`],
+          message: `Configure both ${provider} OAuth credentials or leave both empty.`,
+        });
+      }
+    }
+
     if (env.MAIL_PROVIDER !== "resend") {
       return;
     }

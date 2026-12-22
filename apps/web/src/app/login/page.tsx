@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { getCurrentAuthSession } from "@repo/auth/server";
+import { getConfiguredOAuthProviderIds, getCurrentAuthSession } from "@repo/auth/server";
 
 import { URLS } from "@/constants";
 import { LoginView } from "@/views/login-view";
@@ -38,5 +38,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   const resolvedSearchParams = await searchParams;
 
-  return <LoginView error={getSearchParamValue(resolvedSearchParams.error)} />;
+  return (
+    <LoginView
+      providers={getConfiguredOAuthProviderIds()}
+      error={getSearchParamValue(resolvedSearchParams.error)}
+    />
+  );
 }
